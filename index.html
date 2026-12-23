@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Prompt Hub - আমাদের প্রম্পট লাইব্রেরি</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Hind Siliguri', sans-serif; }
+  :root {
+    --primary: #f97316; --primary-dark: #ea580c; --secondary: #fbbf24; --accent: #06b6d4;
+    --bg: #0f172a; --bg-card: #1e293b; --bg-hover: #334155;
+    --text: #f1f5f9; --text-muted: #94a3b8; --border: #334155;
+    --success: #22c55e; --danger: #f43f7e; --warning: #f59e0b;
+    --copied: #f59e0b; --copied-bg: rgba(245, 158, 11, 0.12);
+    --gradient: linear-gradient(180deg, #ffc24b 0%, #ff9f1c 38%, #f97316 100%);
+    --sidebar-width: 260px; --items-per-page: 10;
+  }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(15,23,42,0.84) 45%, rgba(15,23,42,0.95) 100%),
+      radial-gradient(circle at 15% 15%, rgba(249,115,22,0.14), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(251,191,36,0.12), transparent 45%),
+      url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1920&q=80');
+    background-size: cover; background-position: center;
+    background-repeat: no-repeat; background-attachment: fixed;
+    color: var(--text); display: flex; flex-direction: column;
+    height: 100vh; overflow: hidden;
+  }
+  .bg-slider {
+    position: fixed; inset: 0; z-index: -2;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 7vh 0; pointer-events: none; user-select: none;
+    overflow: hidden; opacity: 0.16;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  }
+  .bg-slider .work-row { overflow: hidden; width: 100%; }
+  .bg-slider .work-track { display: flex; width: max-content; animation: bgScrollLeft 70s linear infinite; will-change: transform; }
+  .bg-slider .work-track.reverse { animation: bgScrollRight 70s linear infinite; }
+  @keyframes bgScrollLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  @keyframes bgScrollRight { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+  .bg-slider .work-group { display: flex; gap: 22px; padding-right: 22px; }
+  .bg-slider .work-slide { width: 340px; height: 210px; border-radius: 18px; overflow: hidden; position: relative; flex-shrink: 0; border: 1px solid rgba(255,194,75,0.25); background: #0b1220; box-shadow: 0 8px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,220,180,0.10); }
+  .bg-slider .work-slide img { width: 100%; height: 100%; object-fit: cover; display: block; animation: kenBurns 22s ease-in-out infinite alternate; will-change: transform; }
+  @keyframes kenBurns { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.14) translate(-2%, -1.5%); } }
+  .bg-slider .work-slide-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.35) 45%, transparent 100%); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 14px 16px; gap: 3px; }
+  .bg-slider .work-slide-title { font-size: 14px; font-weight: 800; color: #fff; letter-spacing: -0.2px; text-shadow: 0 2px 6px rgba(0,0,0,0.8); line-height: 1.25; }
+  .bg-slider .work-slide-sub { font-size: 10px; color: rgba(255,255,255,0.78); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+
+  header { flex-shrink: 0; z-index: 1000; position: relative; background-color: #6e421f; background-image: repeating-linear-gradient(90deg, rgba(30,14,4,0.10) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, rgba(255,225,175,0.05) 0 1px, transparent 1px 11px), repeating-linear-gradient(88deg, rgba(30,14,4,0.06) 0 2px, transparent 2px 17px), linear-gradient(180deg, rgba(255,225,170,0.16) 0%, rgba(255,225,170,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.30) 100%), linear-gradient(180deg, #9a6532 0%, #7d4c21 32%, #683d1a 64%, #573013 100%); border-bottom: 3px solid #38200c; box-shadow: 0 7px 0 #2f1a09, 0 14px 28px rgba(0,0,0,0.55), inset 0 2px 0 rgba(255,228,180,0.5), inset 0 -5px 12px rgba(0,0,0,0.42); }
+  .header-inner { max-width: 100%; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: nowrap; }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.5px; cursor: pointer; flex-shrink: 0; }
+  .logo-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 4px 0 #b45309, 0 6px 18px rgba(249,115,22,0.45), inset 0 2px 0 rgba(255,255,255,0.6), inset 0 -3px 8px rgba(120,53,15,0.35); flex-shrink: 0; }
+  .logo-image { object-fit: cover; padding: 0; border: 2px solid transparent; background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, var(--gradient) border-box; box-shadow: 0 4px 0 #b45309, 0 6px 18px rgba(249,115,22,0.45), inset 0 2px 0 rgba(255,255,255,0.3); }
+  .logo-text { background: linear-gradient(180deg, #ffd980 0%, #ffb347 55%, #f97316 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; white-space: nowrap; text-shadow: 0 2px 4px rgba(0,0,0,0.35); }
+
+  .sidebar-toggle { width: 42px; height: 42px; border-radius: 14px; border: 1px solid rgba(255,255,255,.45); color: #fff; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: linear-gradient(180deg,#8b95a5 0%,#5b6474 48%,#3f4858 100%); box-shadow: 0 5px 0 #1f2937, 0 8px 16px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.45), inset 0 -4px 9px rgba(0,0,0,.35); transition: transform .15s ease, filter .2s ease; }
+  .sidebar-toggle:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .sidebar-toggle:active { transform: translateY(4px); }
+  .sidebar-toggle.active { background: linear-gradient(180deg,#ffc24b 0%,#ff9f1c 38%,#f97316 100%); border-color: rgba(255,255,255,.55); color: #fff; box-shadow: 0 5px 0 #b45309, 0 8px 16px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.65), inset 0 -4px 9px rgba(120,53,15,.35); }
+
+  .search-box { flex: 1; max-width: 480px; min-width: 150px; position: relative; }
+  .search-box input { width: 100%; padding: 10px 18px 10px 42px; background: rgba(26,15,7,0.62); border: 1px solid rgba(255,205,140,0.38); border-radius: 999px; color: #f6ead7; font-size: 14px; outline: none; box-shadow: inset 0 3px 8px rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,220,170,0.14), 0 1px 0 rgba(255,220,170,0.18); backdrop-filter: blur(4px); transition: border-color .2s, box-shadow .2s; }
+  .search-box input::placeholder { color: #c9b28f; }
+  .search-box input:focus { border-color: #ffb85c; box-shadow: inset 0 3px 8px rgba(0,0,0,0.55), 0 0 0 3px rgba(255,184,92,0.22); }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #e8c896; font-size: 14px; }
+  .header-actions { display: flex; gap: 9px; align-items: center; flex-shrink: 0; }
+
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 44px 11px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); font-weight: 800; font-size: 12px; line-height: 1; letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; cursor: pointer; text-decoration: none; text-shadow: 0 2px 3px rgba(0,0,0,.35); transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; overflow: visible; font-family: inherit; }
+  .btn::after { content: '›'; position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 27px; height: 27px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; line-height: 1; color: #fff; background: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); pointer-events: none; }
+  .btn-sm { padding: 9px 38px 9px 14px; font-size: 11px; }
+  .btn-sm::after { width: 23px; height: 23px; font-size: 17px; right: 6px; }
+  .btn-primary { background: linear-gradient(180deg,#ffc24b 0%,#ff9f1c 38%,#f97316 100%); color: #fff; box-shadow: 0 5px 0 #b45309, 0 10px 18px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.65), inset 0 -4px 9px rgba(120,53,15,.35), 0 0 18px rgba(249,115,22,.35); }
+  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .btn-primary:active { transform: translateY(4px); filter: brightness(.98); }
+  .btn-ghost { background: linear-gradient(180deg,#8b95a5 0%,#5b6474 48%,#3f4858 100%); color: #fff; box-shadow: 0 5px 0 #1f2937, 0 10px 18px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.45), inset 0 -4px 9px rgba(0,0,0,.35); }
+  .btn-ghost:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .btn-ghost:active { transform: translateY(4px); filter: brightness(.98); }
+  .btn-danger { background: linear-gradient(180deg,#ff5c7a 0%,#f43f7e 45%,#d91e5b 100%); color: #fff; box-shadow: 0 5px 0 #8f123b, 0 10px 18px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 9px rgba(120,10,40,.35), 0 0 18px rgba(244,63,126,.35); }
+  .btn-danger:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .btn-danger:active { transform: translateY(4px); }
+  .btn-success { background: linear-gradient(180deg,#4ade80 0%,#22c55e 48%,#16a34a 100%); color: #fff; box-shadow: 0 5px 0 #166534, 0 10px 18px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 9px rgba(20,83,45,.35); }
+  .btn-success:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .btn-warning { background: linear-gradient(180deg,#ffe066 0%,#fbbf24 48%,#f59e0b 100%); color: #3b2500; text-shadow: 0 1px 1px rgba(255,255,255,.35); box-shadow: 0 5px 0 #b45309, 0 10px 18px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.7), inset 0 -4px 9px rgba(120,53,15,.25); }
+  .btn-warning::after { border-color: rgba(59,37,0,.65); color: #3b2500; background: rgba(255,255,255,.25); }
+  .btn-warning:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .admin-btn-active { background: linear-gradient(180deg,#4ade80 0%,#22c55e 48%,#16a34a 100%) !important; box-shadow: 0 5px 0 #166534, 0 10px 18px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 9px rgba(20,83,45,.35) !important; border-color: rgba(255,255,255,.55) !important; color: #fff !important; }
+
+  .middle-section { flex: 1; display: flex; overflow: hidden; position: relative; }
+  .sidebar { width: var(--sidebar-width); flex-shrink: 0; background: rgba(18, 26, 42, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-right: 1px solid rgba(255,194,75,0.14); overflow-y: auto; padding: 16px 0; transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, padding 0.35s ease; }
+  .sidebar.hidden { width: 0; opacity: 0; padding: 0; overflow: hidden; border-right: none; pointer-events: none; }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,194,75,0.25); border-radius: 3px; }
+  .sidebar-header { padding: 0 20px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #f0ddb9; display: flex; justify-content: space-between; align-items: center; white-space: nowrap; }
+  .sidebar-header #totalCount { color: #ffb347; }
+  .cat-group { margin-bottom: 3px; }
+  .cat-main { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); transition: all 0.2s; border-left: 3px solid transparent; gap: 8px; border-radius: 0 10px 10px 0; margin-right: 6px; }
+  .cat-main:hover { background: rgba(249,115,22,0.10); border-left-color: var(--primary); }
+  .cat-main.active { background: linear-gradient(90deg, rgba(249,115,22,0.18) 0%, rgba(249,115,22,0.06) 100%); border-left-color: var(--primary); color: #ffb347; }
+  .cat-main-info { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .cat-main-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-main-count { font-size: 11px; padding: 2px 8px; border-radius: 100px; background: rgba(255,194,75,0.12); color: #ffd980; font-weight: 600; border: 1px solid rgba(255,194,75,0.22); }
+  .cat-main-arrow { font-size: 10px; color: #c9b28f; transition: transform 0.25s; }
+  .cat-group.expanded .cat-main-arrow { transform: rotate(90deg); }
+  .subcat-list { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; background: rgba(8, 14, 26, 0.45); }
+  .cat-group.expanded .subcat-list { max-height: 1200px; }
+  .subcat-item { display: flex; align-items: center; gap: 8px; padding: 8px 18px 8px 38px; font-size: 13px; color: var(--text-muted); cursor: pointer; transition: all 0.2s; border-left: 3px solid transparent; }
+  .subcat-item:hover { background: rgba(6, 182, 212, 0.08); color: var(--text); border-left-color: var(--accent); }
+  .subcat-item.active { background: rgba(6, 182, 212, 0.12); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .subcat-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
+  .subcat-item.active .subcat-dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .subcat-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .subcat-count { font-size: 10px; padding: 1px 6px; border-radius: 100px; background: rgba(255,194,75,0.12); color: #ffd980; }
+  .lock-mini { font-size: 11px; opacity: 0.75; transition: opacity 0.2s; cursor: pointer; }
+  .lock-mini:hover { opacity: 1; }
+  .content-area { flex: 1; overflow-y: auto; padding: 20px 24px 30px; scroll-behavior: smooth; }
+  .content-area::-webkit-scrollbar { width: 8px; }
+  .content-area::-webkit-scrollbar-track { background: transparent; }
+  .content-area::-webkit-scrollbar-thumb { background: rgba(255,194,75,0.25); border-radius: 4px; }
+  .content-area::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+  .breadcrumb { display: flex; align-items: center; gap: 7px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; }
+  .breadcrumb-item { padding: 5px 13px; border-radius: 100px; background: rgba(30,41,59,0.7); border: 1px solid rgba(255,194,75,0.18); cursor: pointer; transition: all 0.2s; font-weight: 500; font-size: 12px; color: #f0ddb9; }
+  .breadcrumb-item:hover { border-color: var(--primary); color: #ffd980; }
+  .breadcrumb-item.current { background: var(--gradient); color: #fff; border-color: transparent; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .breadcrumb-sep { color: #c9b28f; font-size: 11px; }
+  .section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+  .section-title h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; color: #fef3c7; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+  .section-title h2 .title-badge { font-size: 12px; padding: 4px 12px; border-radius: 100px; background: rgba(255,194,75,0.14); border: 1px solid rgba(255,194,75,0.3); color: #ffd980; font-weight: 600; }
+  .section-info { font-size: 13px; color: var(--text-muted); }
+
+  .find-replace-bar { display: none; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; background: linear-gradient(135deg, rgba(255,194,75,0.10), rgba(249,115,22,0.10)); border: 1px solid rgba(255,159,28,0.35); border-radius: 14px; margin-bottom: 18px; animation: slideDown 0.3s ease; }
+  .find-replace-bar.visible { display: flex; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  .fr-label { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #ffb347; white-space: nowrap; flex-wrap: wrap; }
+  .fr-scope { font-size: 11px; color: var(--text-muted); font-weight: 500; padding: 3px 9px; background: rgba(8,14,26,0.6); border-radius: 100px; border: 1px solid rgba(255,194,75,0.2); }
+  .fr-mode { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 100px; background: rgba(8,14,26,0.6); border: 1px solid rgba(255,194,75,0.2); color: var(--text-muted); white-space: nowrap; }
+  .fr-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; min-width: 200px; }
+  .fr-inputs input { flex: 1; min-width: 120px; padding: 9px 14px; background: rgba(8,14,26,0.65); border: 1px solid rgba(255,194,75,0.2); border-radius: 10px; color: var(--text); font-size: 13px; outline: none; transition: all 0.25s; }
+  .fr-inputs input:focus { border-color: #ffb85c; box-shadow: 0 0 0 3px rgba(255,184,92,0.2); }
+  .fr-arrow { color: #c9b28f; font-size: 15px; font-weight: 700; }
+  .fr-count { font-size: 11px; padding: 4px 10px; border-radius: 100px; background: rgba(8,14,26,0.6); border: 1px solid rgba(255,194,75,0.2); color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+  .fr-count.has-matches { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.4); color: #4ade80; }
+  .fr-count.no-matches { background: rgba(244,63,126,0.15); border-color: rgba(244,63,126,0.4); color: #ff7a9c; }
+  .fr-highlight { background: rgba(255,184,92,0.35); color: #fff3c4; padding: 1px 3px; border-radius: 3px; font-weight: 700; }
+
+  .prompts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .prompt-card { background: linear-gradient(180deg, #24324a 0%, #1a2436 100%); border: 1px solid rgba(255,194,75,0.16); border-radius: 16px; padding: 20px; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 3px 0 rgba(0,0,0,0.45), 0 10px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,220,180,0.10); }
+  .prompt-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--gradient); transform: scaleX(0); transform-origin: left; transition: transform 0.35s; }
+  .prompt-card:hover { transform: translateY(-4px); border-color: rgba(255,159,28,0.55); box-shadow: 0 3px 0 rgba(0,0,0,0.45), 0 16px 40px rgba(249,115,22,0.22), inset 0 1px 0 rgba(255,220,180,0.15); }
+  .prompt-card:hover::before { transform: scaleX(1); }
+  .prompt-card.copied-active { border-color: var(--copied) !important; background: linear-gradient(180deg, rgba(245,158,11,0.14) 0%, #1a2436 60%); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 10px 40px rgba(245, 158, 11, 0.25); transform: translateY(-4px); animation: copiedPulse 2.4s ease-in-out infinite; }
+  .prompt-card.copied-active::before { transform: scaleX(1); background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b); }
+  .prompt-card.copied-active::after { content: '📌 কপি করা হয়েছে'; position: absolute; top: 12px; right: 12px; font-size: 10px; font-weight: 700; background: var(--copied); color: #fff; padding: 4px 10px; border-radius: 100px; letter-spacing: 0.3px; box-shadow: 0 3px 10px rgba(245, 158, 11, 0.5); animation: badgeIn 0.35s ease; }
+  @keyframes copiedPulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3), 0 10px 40px rgba(245, 158, 11, 0.25); } 50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.5), 0 15px 50px rgba(245, 158, 11, 0.4); } }
+  @keyframes badgeIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .card-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .card-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 10px; border-radius: 100px; background: rgba(249, 115, 22, 0.18); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.4); }
+  .card-subcat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 10px; border-radius: 100px; background: rgba(6, 182, 212, 0.15); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.35); }
+  .card-actions { display: flex; gap: 6px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #fff; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; background: linear-gradient(180deg,#f8fafc 0%,#dbe3ee 60%,#cbd5e1 100%); box-shadow: 0 3px 0 #94a3b8, 0 5px 10px rgba(0,0,0,.25), inset 0 2px 0 #fff; transition: transform .15s ease, filter .2s ease; }
+  .icon-btn:hover { transform: translateY(-2px); filter: brightness(1.04); color: #0f172a; }
+  .icon-btn.delete:hover { background: linear-gradient(180deg,#ff5c7a 0%,#f43f7e 45%,#d91e5b 100%); color: #fff; border-color: rgba(255,255,255,.55); box-shadow: 0 3px 0 #8f123b, 0 5px 10px rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.45); }
+  .prompt-title { font-size: 16px; font-weight: 700; margin-bottom: 9px; color: #fef3c7; line-height: 1.4; }
+  .prompt-content { color: var(--text-muted); font-size: 13px; line-height: 1.65; flex: 1; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; word-break: break-word; }
+  .prompt-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid rgba(255,194,75,0.12); gap: 10px; }
+  .prompt-date { font-size: 11px; color: #c9b28f; }
+  .copy-btn { position: relative; padding: 8px 36px 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; background: linear-gradient(180deg,#ffc24b 0%,#ff9f1c 38%,#f97316 100%); box-shadow: 0 4px 0 #b45309, 0 7px 12px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.65); cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s ease, filter .2s ease; font-family: inherit; }
+  .copy-btn::after { content: '›'; position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #fff; background: rgba(255,255,255,.12); }
+  .copy-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .copy-btn:active { transform: translateY(3px); }
+  .copy-btn.copied { background: linear-gradient(180deg,#4ade80 0%,#22c55e 48%,#16a34a 100%); box-shadow: 0 4px 0 #166534, 0 7px 12px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.55); }
+
+  .pagination { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 20px 0; flex-wrap: wrap; margin-top: auto; }
+  .page-btn { min-width: 42px; height: 42px; padding: 0 12px; background: linear-gradient(180deg,#8b95a5 0%,#5b6474 48%,#3f4858 100%); border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer; transition: transform .15s ease, filter .2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 4px 0 #1f2937, 0 6px 12px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.4); text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .page-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+  .page-btn.active { background: linear-gradient(180deg,#ffc24b 0%,#ff9f1c 38%,#f97316 100%); box-shadow: 0 4px 0 #b45309, 0 6px 12px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.65); border-color: rgba(255,255,255,.55); }
+  .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .page-dots { color: #c9b28f; font-size: 14px; padding: 0 4px; }
+  .empty { grid-column: 1 / -1; text-align: center; padding: 70px 20px; color: var(--text-muted); }
+  .empty-icon { font-size: 56px; margin-bottom: 14px; opacity: 0.5; }
+  .empty h3 { font-size: 18px; margin-bottom: 6px; color: #fef3c7; }
+
+  footer { flex-shrink: 0; background: linear-gradient(180deg, #2a1a0c 0%, #1a1005 100%); border-top: 3px solid #38200c; z-index: 999; box-shadow: 0 -4px 0 #2f1a09, 0 -10px 24px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,228,180,0.25); }
+  .footer-inner { max-width: 100%; margin: 0 auto; padding: 14px 20px; text-align: center; font-size: 12px; color: #d4b98a; }
+  .footer-inner strong { background: linear-gradient(180deg, #ffd980 0%, #ffb347 55%, #f97316 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 800; }
+
+  .admin-bar { display: none; justify-content: center; align-items: center; gap: 8px; padding: 9px 16px; background: linear-gradient(90deg, rgba(249,115,22,0.18), rgba(251,191,36,0.14)); border-bottom: 2px solid rgba(249,115,22,0.4); flex-wrap: wrap; flex-shrink: 0; box-shadow: inset 0 -2px 6px rgba(0,0,0,0.3); }
+  .admin-bar.visible { display: flex; }
+  .admin-bar .status { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; margin-right: 8px; color: #fef3c7; }
+  .admin-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px var(--success); animation: blink 2s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .admin-bar .btn { padding: 8px 34px 8px 12px; font-size: 11px; }
+  .admin-bar .btn::after { width: 22px; height: 22px; font-size: 16px; right: 5px; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+  .modal-overlay.active { display: flex; animation: fadeIn 0.25s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal { background: linear-gradient(180deg, #24324a 0%, #1a2436 100%); border: 1px solid rgba(255,194,75,0.25); border-radius: 20px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s; box-shadow: 0 6px 0 rgba(0,0,0,0.45), 0 20px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,220,180,0.12); }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header { padding: 18px 22px; border-bottom: 1px solid rgba(255,194,75,0.14); display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h2 { font-size: 17px; font-weight: 800; color: #fef3c7; }
+  .close-btn { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(180deg,#f8fafc 0%,#dbe3ee 60%,#cbd5e1 100%); color: #334155; border: 1px solid #fff; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 #94a3b8, 0 6px 12px rgba(0,0,0,.25), inset 0 2px 0 #fff; transition: transform .15s ease, filter .2s ease; }
+  .close-btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+  .close-btn:active { transform: translateY(3px); }
+  .modal-body { padding: 22px; display: flex; flex-direction: column; gap: 15px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: #f0ddb9; }
+  .form-group input, .form-group select, .form-group textarea { padding: 10px 14px; background: rgba(8,14,26,0.65); border: 1px solid rgba(255,194,75,0.2); border-radius: 10px; color: var(--text); font-size: 13px; outline: none; transition: all 0.25s; font-family: inherit; }
+  .form-group textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #ffb85c; box-shadow: 0 0 0 3px rgba(255,184,92,0.2); }
+  .modal-footer { padding: 16px 22px; border-top: 1px solid rgba(255,194,75,0.14); display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+  .drag-hint { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #c9b28f; font-weight: 600; padding: 8px 12px; background: rgba(255,194,75,0.08); border: 1px dashed rgba(255,194,75,0.3); border-radius: 10px; margin-bottom: 14px; }
+  .drag-hint-icon { font-size: 14px; color: #ffb347; }
+  .cat-manage-list { display: flex; flex-direction: column; gap: 12px; }
+  .cat-manage-item { position: relative; transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; will-change: transform; }
+  .cat-manage-item.dragging { opacity: 0.35; transform: scale(0.98); box-shadow: 0 0 0 2px rgba(255,159,28,0.5); }
+  .cat-manage-item.drop-above::before { content: ''; position: absolute; top: -7px; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #ffc24b, #f97316); border-radius: 2px; box-shadow: 0 0 12px #f97316, 0 0 4px #ffc24b; z-index: 5; animation: dropIndicator 0.6s ease-in-out infinite alternate; }
+  .cat-manage-item.drop-below::after { content: ''; position: absolute; bottom: -7px; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #ffc24b, #f97316); border-radius: 2px; box-shadow: 0 0 12px #f97316, 0 0 4px #ffc24b; z-index: 5; animation: dropIndicator 0.6s ease-in-out infinite alternate; }
+  @keyframes dropIndicator { from { opacity: 0.7; } to { opacity: 1; } }
+  .subcat-manage-item { position: relative; transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; will-change: transform; }
+  .subcat-manage-item.dragging { opacity: 0.35; transform: scale(0.98); box-shadow: 0 0 0 2px rgba(255,159,28,0.5); }
+  .subcat-manage-item.drop-above::before { content: ''; position: absolute; top: -4px; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #ffc24b, #f97316); border-radius: 2px; box-shadow: 0 0 10px #f97316; z-index: 5; }
+  .subcat-manage-item.drop-below::after { content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #ffc24b, #f97316); border-radius: 2px; box-shadow: 0 0 10px #f97316; z-index: 5; }
+  .drag-handle { cursor: grab; user-select: none; -webkit-user-select: none; display: inline-flex; align-items: center; justify-content: center; padding: 3px 5px; color: #c9b28f; font-size: 14px; line-height: 1; border-radius: 6px; transition: all .15s ease; flex-shrink: 0; letter-spacing: -1px; }
+  .drag-handle:hover { background: rgba(255,194,75,0.18); color: #ffb347; transform: scale(1.1); }
+  .drag-handle:active { cursor: grabbing; }
+
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(120px); background: linear-gradient(180deg, #24324a 0%, #1a2436 100%); border: 1px solid rgba(255,194,75,0.35); color: var(--text); padding: 13px 22px; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: 0 6px 0 rgba(0,0,0,0.45), 0 12px 30px rgba(0,0,0,0.55); transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); z-index: 3000; display: flex; align-items: center; gap: 10px; max-width: 90vw; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: rgba(34,197,94,0.6); }
+  .toast.error { border-color: rgba(244,63,126,0.6); }
+  .loading-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 4000; flex-direction: column; gap: 18px; }
+  .loading-overlay.active { display: flex; }
+  .spinner { width: 48px; height: 48px; border: 4px solid rgba(255,194,75,0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: #fef3c7; font-weight: 700; font-size: 14px; }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 99; }
+  .sidebar-overlay.active { display: block; }
+
+  @media (max-width: 900px) { .logo-text { display: none; } }
+  @media (max-width: 768px) {
+    .header-inner { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
+    .search-box { order: 4; flex-basis: 100%; max-width: 100%; margin-top: 4px; }
+    .header-actions .btn span { display: none; }
+    .btn { padding: 10px 40px 10px 14px; font-size: 11px; }
+    .content-area { padding: 14px; }
+    .prompts-grid { grid-template-columns: 1fr; }
+    .sidebar { position: absolute; top: 0; bottom: 0; left: 0; z-index: 100; background: rgba(15, 22, 36, 0.98); transform: translateX(-100%); }
+    .sidebar:not(.hidden) { transform: translateX(0); }
+    .sidebar.hidden { transform: translateX(-100%); width: var(--sidebar-width); padding: 16px 0; }
+    .modal-footer { flex-direction: column-reverse; }
+    .modal-footer .btn { width: 100%; justify-content: center; }
+    .section-title h2 { font-size: 17px; }
+    .page-btn { min-width: 38px; height: 38px; padding: 0 10px; font-size: 11px; }
+    .find-replace-bar { padding: 12px; }
+    .fr-inputs input { min-width: 100%; }
+    .bg-slider .work-slide { width: 240px; height: 150px; }
+    .bg-slider { padding: 5vh 0; opacity: 0.13; }
+  }
+  @media (max-width: 480px) {
+    .section-title h2 { font-size: 16px; }
+    .footer-inner { font-size: 11px; padding: 10px 14px; }
+    .bg-slider .work-slide { width: 180px; height: 115px; }
+    .bg-slider .work-slide-title { font-size: 11px; }
+    .bg-slider .work-slide-sub { font-size: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-slider .work-track, .bg-slider .work-track.reverse, .bg-slider .work-slide img { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-slider" aria-hidden="true">
+  <div class="work-row"><div class="work-track" id="sliderRow1"></div></div>
+  <div class="work-row"><div class="work-track reverse" id="sliderRow2"></div></div>
+  <div class="work-row"><div class="work-track" id="sliderRow3"></div></div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebarVisibility()" title="ক্যাটাগরি মেনু">☰</button>
+    <div class="logo" onclick="resetAll()">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi5IBcP6tpFRm9agxICOfERB68CCrI_Wav-QDM0z4A6X-YS59BayfMtlm-ISCGJCZ09DgL6GS3PE1h3a6Eo1sy9sprsJoz7b_neBSR4MiiZBVMdSwvFBZVeqRpk5DHTQ21bPgYWT55voDm7GaxLXDBmO0gZya6XZNYGNaGS0rdAwdpc1fCKDGLtDbIsNJzH/s1600/Screenshot_20251116-093859.jpg"
+           alt="Profile" class="logo-icon logo-image"
+           onerror="this.outerHTML='<div class=\'logo-icon\'>✨</div>'">
+      <div class="logo-text">Our Prompt Hub</div>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="প্রম্পট খুঁজুন..." oninput="onSearchInput()">
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="manualRefresh()" title="রিফ্রেশ">🔄 <span>রিফ্রেশ</span></button>
+      <button class="btn btn-ghost" id="adminBtn" onclick="toggleAdmin()" title="Admin Panel">🔐 <span>অ্যাডমিন</span></button>
+      <button class="btn btn-primary" id="addBtn" onclick="openModal()" style="display:none;">➕ <span>নতুন</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="admin-bar" id="adminBar">
+  <div class="status"><span class="admin-dot"></span><span>অ্যাডমিন মোড</span></div>
+  <button class="btn btn-ghost btn-sm" onclick="openCategoryManage()">🗂 ক্যাটাগরি</button>
+  <button class="btn btn-ghost btn-sm" onclick="exportPrompts()">📤 এক্সপোর্ট</button>
+  <button class="btn btn-ghost btn-sm" onclick="importPrompts()">📥 ইমপোর্ট</button>
+  <button class="btn btn-ghost btn-sm" onclick="resetToken()">🔄 টোকেন</button>
+  <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">🚪 লগআউট</button>
+</div>
+
+<div class="middle-section">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebarMobile()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span>ক্যাটাগরি</span>
+      <span id="totalCount" style="color:var(--primary);">0</span>
+    </div>
+    <div id="sidebarContent"></div>
+  </aside>
+  <div class="content-area" id="contentArea">
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="section-title">
+      <h2 id="sectionTitle"><span>সব প্রম্পট</span><span class="title-badge" id="sectionCount">0</span></h2>
+      <div class="section-info" id="sectionInfo"></div>
+    </div>
+    <div class="find-replace-bar" id="findReplaceBar">
+      <div class="fr-label">
+        <span>🔎</span><span>Find &amp; Replace</span>
+        <span class="fr-scope" id="frScope"></span>
+        <span class="fr-mode" id="frMode">⚡ লোকাল মোড</span>
+      </div>
+      <div class="fr-inputs">
+        <input type="text" id="frFind" placeholder="Find টেক্সট..." oninput="renderPrompts()">
+        <span class="fr-arrow">→</span>
+        <input type="text" id="frReplace" placeholder="Replace টেক্সট...">
+        <span class="fr-count" id="frCount">0 মিল</span>
+        <button class="btn btn-primary btn-sm" id="frSaveBtn" onclick="executeReplace()">💾 Save</button>
+        <button class="btn btn-warning btn-sm" id="frResetBtn" onclick="resetLocalChanges()" style="display:none;" title="লোকাল পরিবর্তন মুছুন">🗑 Reset</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearFindReplace()" title="ইনপুট পরিষ্কার">✕</button>
+      </div>
+    </div>
+    <div class="prompts-grid" id="promptsGrid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<footer><div class="footer-inner">© ২০২৬ <strong>Our Prompt Hub</strong> — সর্বস্বত্ব সংরক্ষিত</div></footer>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header"><h2 id="modalTitle">নতুন প্রম্পট যোগ করুন</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>প্রম্পটের শিরোনাম *</label><input type="text" id="promptTitle" placeholder="যেমন: ব্লগ পোস্ট লেখার প্রম্পট"></div>
+      <div class="form-group"><label>ক্যাটাগরি *</label><select id="promptCategory" onchange="updateSubcatSelect()"></select></div>
+      <div class="form-group"><label>সাব-ক্যাটাগরি *</label><select id="promptSubcategory"></select></div>
+      <div class="form-group"><label>প্রম্পট টেক্সট *</label><textarea id="promptContent" placeholder="এখানে আপনার সম্পূর্ণ প্রম্পট লিখুন..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">বাতিল</button>
+      <button class="btn btn-primary" onclick="savePrompt()">💾 সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="loginModal" onclick="if(event.target===this)closeLogin()">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header"><h2>🔐 অ্যাডমিন লগইন</h2><button class="close-btn" onclick="closeLogin()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" id="adminPassword" placeholder="পাসওয়ার্ড..." onkeypress="if(event.key==='Enter')loginAdmin()"></div>
+      <p style="font-size:11px;color:var(--text-muted);text-align:center;">ডিফল্ট: <code style="background:rgba(8,14,26,0.65);padding:2px 8px;border-radius:4px;color:var(--primary);">admin123</code></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeLogin()">বাতিল</button>
+      <button class="btn btn-primary" onclick="loginAdmin()">🚪 লগইন</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="tokenModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header"><h2>🔑 GitHub টোকেন</h2></div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--text-muted);line-height:1.7;">আপনার GitHub Personal Access Token দিন। এটি শুধু আপনার ব্রাউজারে সেভ হবে।</p>
+      <div class="form-group"><label>GitHub Token *</label><input type="password" id="githubTokenInput" placeholder="github_pat_..." style="font-family:monospace;font-size:12px;"></div>
+      <p style="font-size:11px;color:var(--text-muted);">স্কোপ: <b>Contents: Read and write</b></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="logoutAdmin(); closeTokenModal()">বাতিল</button>
+      <button class="btn btn-primary" onclick="submitToken()">✅ সেভ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="catModal" onclick="if(event.target===this)closeCategoryManage()">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h2>🗂 ক্যাটাগরি ও সাব-ক্যাটাগরি ম্যানেজমেন্ট</h2>
+      <button class="close-btn" onclick="closeCategoryManage()">✕</button>
+    </div>
+    <div class="modal-body" id="catModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCategoryManage()">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="lockModal" onclick="if(event.target===this)closeLockModal()">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header"><h2 id="lockModalTitle">🔒 ক্যাটাগরি লক করুন</h2><button class="close-btn" onclick="closeLockModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label id="lockCatName" style="font-size:14px;color:var(--primary);"></label></div>
+      <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" id="catLockPassword" placeholder="পাসওয়ার্ড..."></div>
+      <div class="form-group"><label>নিশ্চিত করুন</label><input type="password" id="catLockPasswordConfirm" placeholder="আবার..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeLockModal()">বাতিল</button>
+      <button class="btn btn-warning" onclick="confirmLockCategory()">🔒 লক</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="unlockModal" onclick="if(event.target===this)closeUnlockModal()">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header"><h2 id="unlockTitle">🔓 আনলক করুন</h2><button class="close-btn" onclick="closeUnlockModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label id="unlockCatName" style="font-size:14px;color:var(--primary);"></label></div>
+      <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" id="unlockPassword" placeholder="পাসওয়ার্ড..." onkeypress="if(event.key==='Enter')confirmUnlockCategory()"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeUnlockModal()">বাতিল</button>
+      <button class="btn btn-success" onclick="confirmUnlockCategory()">🔓 আনলক</button>
+    </div>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">লোড হচ্ছে...</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // =====================================================
+  // ===== CONFIGURATION =================================
+  // =====================================================
+  const ADMIN_PASSWORD = 'admin123';
+  const GITHUB_USERNAME = 'shiponmia4362';
+  const GITHUB_REPO = 'Ai-Prompts';
+  const GITHUB_BRANCH = 'main';
+  const GITHUB_FILE_PATH = 'prompts.json';
+  const GITHUB_TOKEN_KEY = 'ai_prompt_github_token';
+  const CACHE_KEY = 'ai_prompt_hub_cache_v6';
+  const LOCAL_OVERRIDES_KEY = 'ai_prompt_hub_local_overrides_v1';
+  const ADMIN_SESSION_KEY = 'ai_prompt_hub_admin_session';
+  const SIDEBAR_STATE_KEY = 'ai_prompt_sidebar_state';
+  const BIRDS_CLEANUP_KEY = 'ai_prompt_birds_cleanup_v1';
+  const BIRDS_CATEGORY_NAME = 'Birds';
+  const ITEMS_PER_PAGE = 10;
+
+  // 🎯 AUTO-REFRESH TIMING (with vs without token)
+  const AUTO_REFRESH_WITH_TOKEN_MS = 60 * 1000;      // 1 min
+  const AUTO_REFRESH_NO_TOKEN_MS   = 3 * 60 * 1000;  // 3 min (save quota)
+
+  const SLIDER_IMAGES = [
+    { img: 'photo-1518770660439-4636190af475', title: 'AI Prompt Collection', sub: 'Smart prompts for every need' },
+    { img: 'photo-1451187580459-43490279c0fa', title: 'Creative Writing', sub: 'Blogs • Copywriting • Email' },
+    { img: 'photo-1526374965328-7f61d4dc18c5', title: 'Code Generation', sub: 'JavaScript • Python • React' },
+    { img: 'photo-1550751827-4bd374c3f58b', title: 'Cyber Security', sub: 'Threat modeling prompts' },
+    { img: 'photo-1558494949-ef010cbdcc31', title: 'DevOps & Cloud', sub: 'Infrastructure as code' },
+    { img: 'photo-1519389950473-47ba0277781c', title: 'Team Productivity', sub: 'Agile • Standups' },
+    { img: 'photo-1461749280684-dccba630e2f6', title: 'Debug Assistant', sub: 'Find & fix bugs fast' },
+    { img: 'photo-1498050108023-c5249f4df085', title: 'UI/UX Design', sub: 'Component prompts' },
+    { img: 'photo-1487058792275-0ad4aaf24ca7', title: 'Data Analysis', sub: 'SQL • Pandas • Insights' },
+    { img: 'photo-1504639725590-34d0984388bd', title: 'Content Marketing', sub: 'SEO • Ads • Social' },
+    { img: 'photo-1555066931-4365d14bab8c', title: 'Code Review', sub: 'Quality & security' },
+    { img: 'photo-1517694712202-14dd9538aa97', title: 'Learning Assistant', sub: 'Explain • Summarize' }
+  ];
+
+  function slideHtml(item, delaySec) {
+    const url = `https://images.unsplash.com/${item.img}?auto=format&fit=crop&w=800&q=70`;
+    return `
+      <div class="work-slide">
+        <img src="${url}" alt="" loading="lazy" decoding="async" style="animation-delay:${delaySec}s;">
+        <div class="work-slide-overlay">
+          <div class="work-slide-title">${item.title}</div>
+          <div class="work-slide-sub">${item.sub}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildBackgroundSlider() {
+    const rows = [
+      { trackId: 'sliderRow1', items: SLIDER_IMAGES.slice(0, 4) },
+      { trackId: 'sliderRow2', items: SLIDER_IMAGES.slice(4, 8) },
+      { trackId: 'sliderRow3', items: SLIDER_IMAGES.slice(8, 12) }
+    ];
+    rows.forEach(({ trackId, items }) => {
+      const track = document.getElementById(trackId);
+      if (!track) return;
+      const groupHtml = items.map((it, i) => slideHtml(it, -(i * 6))).join('');
+      track.innerHTML = `<div class="work-group">${groupHtml}</div><div class="work-group">${groupHtml}</div>`;
+    });
+  }
+
+  // =====================================================
+  // ===== STATE =========================================
+  // =====================================================
+  let data = { prompts: [], categoryTree: [], lockedCategories: {}, lockedSubcategories: {} };
+  let activeCategory = null;
+  let activeSubcategory = null;
+  let expandedCats = {};
+  let editingId = null;
+  let isAdmin = false;
+  let githubToken = '';
+  let fileSha = '';
+  let pendingLockType = null;
+  let pendingLockCategory = null;
+  let pendingLockSubName = null;
+  let pendingUnlockType = null;
+  let pendingUnlockCategory = null;
+  let pendingUnlockSubName = null;
+  let currentlyCopiedId = null;
+  let currentPage = 1;
+
+  let localOverrides = {};
+  let localDirty = false;
+  let lastGitHubRawJSON = '';
+  let isSaving = false;
+  let birdsCleanupPending = false;
+
+  // 🎯 NEW: HTTP 403 / rate-limit protection
+  let rateLimitBackoffUntil = 0;      // epoch ms — no auto-refresh before this
+  let lastAutoRefreshAt = 0;          // epoch ms — last successful/attempted auto-refresh
+  let loadInFlight = false;           // prevent concurrent fetches
+  let focusDebounceTimer = null;      // dedupe focus + visibilitychange
+  let noTokenHintShown = false;       // one-time hint to user without token
+
+  // 🎯 DRAG STATE
+  let dragState = { type: null, idx: null, catIdx: null };
+  let _mousedownTarget = null;
+  document.addEventListener('mousedown', (e) => { _mousedownTarget = e.target; }, true);
+
+  let syncChannel = null;
+  try { syncChannel = new BroadcastChannel('prompt_hub_sync'); } catch (e) {}
+
+  const DEFAULT_TREE = [{ name: 'Birds', subs: [{ name: 'সাধারণ' }] }];
+  const DEFAULT_PROMPTS = [];
+  const GITHUB_API = `https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/${GITHUB_FILE_PATH}`;
+
+  // =====================================================
+  // ===== LOCAL OVERRIDES HELPERS =======================
+  // =====================================================
+  function initLocalOverrides() {
+    try { const lo = localStorage.getItem(LOCAL_OVERRIDES_KEY); localOverrides = lo ? JSON.parse(lo) : {}; }
+    catch (e) { localOverrides = {}; }
+    localDirty = Object.keys(localOverrides).length > 0;
+  }
+  function reloadLocalOverridesFromStorage() {
+    try { const lo = localStorage.getItem(LOCAL_OVERRIDES_KEY); localOverrides = lo ? JSON.parse(lo) : {}; }
+    catch (e) { localOverrides = {}; }
+    localDirty = Object.keys(localOverrides).length > 0;
+  }
+  function saveLocalOverrides() {
+    try {
+      if (Object.keys(localOverrides).length === 0) localStorage.removeItem(LOCAL_OVERRIDES_KEY);
+      else localStorage.setItem(LOCAL_OVERRIDES_KEY, JSON.stringify(localOverrides));
+    } catch (e) {}
+    localDirty = Object.keys(localOverrides).length > 0;
+  }
+  function applyLocalOverrides() {
+    if (!localOverrides || !data.prompts) return;
+    const existingIds = new Set(data.prompts.map(p => p.id));
+    let orphaned = false;
+    Object.keys(localOverrides).forEach(id => {
+      if (!existingIds.has(id)) { delete localOverrides[id]; orphaned = true; }
+    });
+    if (orphaned) saveLocalOverrides();
+    data.prompts.forEach(p => {
+      const o = localOverrides[p.id];
+      if (o) {
+        if (typeof o.title === 'string') p.title = o.title;
+        if (typeof o.content === 'string') p.content = o.content;
+      }
+    });
+  }
+  function clearOverridesForPrompts(ids) {
+    let changed = false;
+    ids.forEach(id => { if (localOverrides[id]) { delete localOverrides[id]; changed = true; } });
+    if (changed) saveLocalOverrides();
+  }
+  function resetLocalChanges() {
+    if (!confirm('আপনার সব লোকাল পরিবর্তন মুছে ফেলবেন? এটি ফিরিয়ে আনা যাবে না।')) return;
+    localOverrides = {};
+    saveLocalOverrides();
+    loadFromGitHub(true).then(() => { renderAll(); showToast('🗑 লোকাল পরিবর্তন মুছে ফেলা হয়েছে'); });
+  }
+
+  // =====================================================
+  // ===== BIRDS CLEANUP =================================
+  // =====================================================
+  function isBirdsCategory(name) { return name && name.trim().toLowerCase() === BIRDS_CATEGORY_NAME.toLowerCase(); }
+  function filterBirdsOnly() {
+    const before = data.prompts.length;
+    if (before === 0) return false;
+    const birdsPrompts = data.prompts.filter(p => isBirdsCategory(p.category));
+    if (birdsPrompts.length === 0) { console.warn('[Birds cleanup] No Birds prompts found. Skipping.'); return false; }
+    if (birdsPrompts.length === before) return false;
+    data.prompts = birdsPrompts;
+    const birdsTree = data.categoryTree.filter(c => isBirdsCategory(c.name));
+    if (birdsTree.length > 0) data.categoryTree = birdsTree;
+    else {
+      const subSet = new Set();
+      birdsPrompts.forEach(p => { if (p.subcategory) subSet.add(p.subcategory); });
+      const subs = [...subSet].map(name => ({ name }));
+      data.categoryTree = [{ name: BIRDS_CATEGORY_NAME, subs: subs.length > 0 ? subs : [{ name: 'সাধারণ' }] }];
+    }
+    Object.keys(data.lockedCategories || {}).forEach(k => { if (!isBirdsCategory(k)) delete data.lockedCategories[k]; });
+    Object.keys(data.lockedSubcategories || {}).forEach(k => {
+      if (!k.toLowerCase().startsWith(BIRDS_CATEGORY_NAME.toLowerCase() + '::')) delete data.lockedSubcategories[k];
+    });
+    birdsCleanupPending = true;
+    console.log(`[Birds cleanup] Removed ${before - birdsPrompts.length} non-Birds. Kept ${birdsPrompts.length}.`);
+    return true;
+  }
+  async function tryPersistBirdsCleanup() {
+    if (!birdsCleanupPending) return false;
+    if (!isAdmin || !githubToken || isSaving) return false;
+    try {
+      await saveToGitHub('Remove all non-Birds prompts (keep only Birds category)');
+      localStorage.setItem(BIRDS_CLEANUP_KEY, 'done');
+      birdsCleanupPending = false;
+      return true;
+    } catch (e) { console.error('[Birds cleanup] Auto-save failed:', e); return false; }
+  }
+
+  // =====================================================
+  // ===== LOADING =======================================
+  // =====================================================
+  function showLoading(text = 'লোড হচ্ছে...') {
+    document.getElementById('loadingText').textContent = text;
+    document.getElementById('loadingOverlay').classList.add('active');
+  }
+  function hideLoading() { document.getElementById('loadingOverlay').classList.remove('active'); }
+
+  // =====================================================
+  // ===== GITHUB API — FIXED ============================
+  // =====================================================
+  async function loadFromGitHub(silent = false) {
+    if (loadInFlight) {
+      return { success: false, changed: false, errorInfo: { type: 'busy', message: 'Already loading' }, skipped: true };
+    }
+    loadInFlight = true;
+    if (!silent) showLoading('GitHub থেকে লোড হচ্ছে...');
+    let changed = false;
+    let success = false;
+    let errorInfo = null;
+
+    try {
+      // ✅ FIX: Always send Authorization header when token exists.
+      //    This lifts the rate limit from 60/hr (anonymous) to 5000/hr.
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
+
+      const res = await fetch(`${GITHUB_API}?ref=${GITHUB_BRANCH}&t=${Date.now()}`, { headers });
+
+      if (!res.ok) {
+        // ✅ FIX: Distinguish 403 subtypes (rate-limit vs permission)
+        if (res.status === 403) {
+          const remaining = res.headers.get('x-ratelimit-remaining');
+          const resetAt = res.headers.get('x-ratelimit-reset');
+          if (remaining === '0') {
+            let resetMs = Date.now() + 15 * 60 * 1000;
+            if (resetAt) {
+              const t = parseInt(resetAt, 10) * 1000;
+              if (t > Date.now()) resetMs = t;
+            }
+            rateLimitBackoffUntil = resetMs;
+            errorInfo = {
+              type: 'rate-limit',
+              message: githubToken
+                ? 'GitHub API রেট লিমিট (টোকেন সহ অস্বাভাবিক)'
+                : 'রেট লিমিট শেষ! Admin → টোকেন সেট করুন (৬০→৫০০০ req/hr)'
+            };
+          } else {
+            errorInfo = {
+              type: 'permission',
+              message: 'পারমিশন নেই (403) — টোকেনে Contents: Read and write দরকার'
+            };
+          }
+        } else if (res.status === 401) {
+          errorInfo = { type: 'auth', message: 'টোকেন অবৈধ বা মেয়াদোত্তীর্ণ (401)' };
+        } else if (res.status === 404) {
+          errorInfo = { type: 'not-found', message: 'ফাইল/রিপো পাওয়া যায়নি (404)' };
+        } else {
+          errorInfo = { type: 'http', message: `HTTP ${res.status}` };
+        }
+        throw new Error(errorInfo.message);
+      }
+
+      const json = await res.json();
+      fileSha = json.sha;
+
+      const binary = atob(json.content.replace(/\n/g, ''));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const decoded = new TextDecoder('utf-8').decode(bytes);
+      const parsed = JSON.parse(decoded);
+
+      if (parsed.categories && !parsed.categoryTree) {
+        const tree = {};
+        parsed.categories.forEach(c => { tree[c] = { name: c, subs: [] }; });
+        (parsed.prompts || []).forEach(p => {
+          if (p.subcategory && tree[p.category]) {
+            if (!tree[p.category].subs.find(s => s.name === p.subcategory)) tree[p.category].subs.push({ name: p.subcategory });
+          }
+        });
+        parsed.categoryTree = Object.values(tree).map(c => ({ name: c.name, subs: c.subs.length > 0 ? c.subs : [{ name: 'সাধারণ' }] }));
+      }
+
+      data.prompts = parsed.prompts || [];
+      data.categoryTree = (parsed.categoryTree && parsed.categoryTree.length) ? parsed.categoryTree : [...DEFAULT_TREE];
+      data.lockedCategories = parsed.lockedCategories || {};
+      data.lockedSubcategories = parsed.lockedSubcategories || {};
+
+      if (localStorage.getItem(BIRDS_CLEANUP_KEY) !== 'done') {
+        const didFilter = filterBirdsOnly();
+        if (!didFilter) localStorage.setItem(BIRDS_CLEANUP_KEY, 'done');
+      }
+
+      const newRawJSON = JSON.stringify({
+        prompts: data.prompts, categoryTree: data.categoryTree,
+        lockedCategories: data.lockedCategories, lockedSubcategories: data.lockedSubcategories
+      });
+      changed = lastGitHubRawJSON !== newRawJSON;
+      lastGitHubRawJSON = newRawJSON;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+      success = true;
+    } catch (err) {
+      console.error('GitHub load error:', err);
+      if (!errorInfo) errorInfo = { type: 'unknown', message: err.message || 'Network error' };
+      // Fallback to cache
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) data = JSON.parse(cached);
+      } catch (e) {}
+      success = false;
+    } finally {
+      reloadLocalOverridesFromStorage();
+      applyLocalOverrides();
+      if (!silent) hideLoading();
+      loadInFlight = false;
+    }
+
+    // Show error only for non-silent calls (init / manual refresh)
+    if (!success && errorInfo && !silent) {
+      showToast('⚠️ ' + errorInfo.message, false);
+    }
+
+    // One-time hint for users without a token who hit the rate limit
+    if (!success && errorInfo && errorInfo.type === 'rate-limit' && !githubToken && !noTokenHintShown) {
+      noTokenHintShown = true;
+      setTimeout(() => showToast('💡 ডানদিকের "অ্যাডমিন" → টোকেন দিন → ৫০০০ req/hr', false), 4000);
+    }
+
+    if (success) await tryPersistBirdsCleanup();
+    return { success, changed, errorInfo };
+  }
+
+  async function saveToGitHub(commitMessage = 'Update', silent = false) {
+    if (!githubToken) { showToast('❌ GitHub টোকেন নেই!', false); throw new Error('No token'); }
+    isSaving = true;
+    if (!silent) showLoading('সেভ হচ্ছে...');
+    try {
+      const payload = {
+        prompts: data.prompts, categoryTree: data.categoryTree,
+        lockedCategories: data.lockedCategories, lockedSubcategories: data.lockedSubcategories,
+        lastUpdate: new Date().toISOString(), version: 6
+      };
+      const content = JSON.stringify(payload, null, 2);
+      const bytes = new TextEncoder().encode(content);
+      let binary = '';
+      bytes.forEach(b => binary += String.fromCharCode(b));
+      const base64Content = btoa(binary);
+
+      try {
+        const shaRes = await fetch(`${GITHUB_API}?ref=${GITHUB_BRANCH}&t=${Date.now()}`, {
+          headers: { 'Authorization': `Bearer ${githubToken}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (shaRes.ok) fileSha = (await shaRes.json()).sha;
+      } catch (e) {}
+
+      const body = { message: commitMessage, content: base64Content, branch: GITHUB_BRANCH };
+      if (fileSha) body.sha = fileSha;
+
+      const res = await fetch(GITHUB_API, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${githubToken}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.message || `HTTP ${res.status}`); }
+      const result = await res.json();
+      fileSha = result.content.sha;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch (e) {}
+      try { if (syncChannel) syncChannel.postMessage('updated'); } catch (e) {}
+      return result;
+    } finally {
+      isSaving = false;
+      if (!silent) hideLoading();
+    }
+  }
+
+  // =====================================================
+  // ===== STORAGE =======================================
+  // =====================================================
+  async function loadData() {
+    isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+    githubToken = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
+    try { const cached = localStorage.getItem(CACHE_KEY); if (cached) data = JSON.parse(cached); } catch (e) {}
+    if (!data.categoryTree || data.categoryTree.length === 0) {
+      data.categoryTree = [...DEFAULT_TREE];
+      data.prompts = data.prompts && data.prompts.length > 0 ? data.prompts : [...DEFAULT_PROMPTS];
+    }
+    if (!data.lockedSubcategories) data.lockedSubcategories = {};
+    await loadFromGitHub(); // non-silent: shows error toast on failure
+    updateAdminUI();
+  }
+
+  async function manualRefresh() {
+    rateLimitBackoffUntil = 0;  // manual override — always try
+    lastAutoRefreshAt = 0;
+    showLoading('রিফ্রেশ হচ্ছে...');
+    const res = await loadFromGitHub(true);
+    hideLoading();
+    renderAll();
+    if (res.success) {
+      showToast(localDirty ? '🔄 রিফ্রেশ সম্পন্ন (লোকাল পরিবর্তন সংরক্ষিত)' : '🔄 রিফ্রেশ সম্পন্ন!');
+    } else if (res.errorInfo) {
+      showToast('⚠️ ' + res.errorInfo.message, false);
+    }
+  }
+
+  // =====================================================
+  // ===== PASSWORD HASH =================================
+  // =====================================================
+  function hashPassword(pwd) {
+    let hash = 0;
+    for (let i = 0; i < pwd.length; i++) {
+      const char = pwd.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    return 'h_' + Math.abs(hash).toString(36) + '_' + pwd.length;
+  }
+
+  // =====================================================
+  // ===== ADMIN =========================================
+  // =====================================================
+  function toggleAdmin() {
+    if (isAdmin) { if (confirm('লগআউট করতে চান?')) logoutAdmin(); }
+    else {
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('loginModal').classList.add('active');
+      setTimeout(() => document.getElementById('adminPassword').focus(), 100);
+    }
+  }
+
+  async function loginAdmin() {
+    const pwd = document.getElementById('adminPassword').value;
+    if (pwd === ADMIN_PASSWORD) {
+      isAdmin = true;
+      sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+      closeLogin();
+      updateAdminUI();
+      if (!githubToken) {
+        setTimeout(() => {
+          document.getElementById('githubTokenInput').value = '';
+          document.getElementById('tokenModal').classList.add('active');
+        }, 300);
+      } else {
+        rateLimitBackoffUntil = 0; // reset backoff on login
+        await loadFromGitHub(true);
+        await tryPersistBirdsCleanup();
+        renderAll();
+        showToast('✅ অ্যাডমিন লগইন সফল!');
+      }
+    } else showToast('❌ ভুল পাসওয়ার্ড!', false);
+  }
+
+  async function submitToken() {
+    const token = document.getElementById('githubTokenInput').value.trim();
+    if (!token) { showToast('টোকেন দিন!', false); return; }
+    showLoading('টোকেন ভেরিফাই হচ্ছে...');
+    try {
+      const res = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}`, {
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+      });
+      if (!res.ok) throw new Error(res.status === 401 ? 'টোকেন অবৈধ (401)' : (res.status === 404 ? 'রিপো পাওয়া যায়নি (404)' : `HTTP ${res.status}`));
+      const repoData = await res.json();
+      if (!repoData.permissions || !repoData.permissions.push) throw new Error('এই টোকেনে write permission নেই (Contents: Read and write দরকার)');
+      githubToken = token;
+      localStorage.setItem(GITHUB_TOKEN_KEY, token);
+      rateLimitBackoffUntil = 0;   // reset backoff — new token = fresh quota
+      lastAutoRefreshAt = 0;
+      noTokenHintShown = true;     // no more "no token" hints
+      closeTokenModal();
+      hideLoading();
+      showToast('✅ টোকেন সেভ হয়েছে!');
+      await loadFromGitHub(true);
+      await tryPersistBirdsCleanup();
+      renderAll();
+    } catch (err) { hideLoading(); showToast('❌ ' + err.message, false); }
+  }
+
+  function closeTokenModal() { document.getElementById('tokenModal').classList.remove('active'); }
+
+  function logoutAdmin() {
+    isAdmin = false;
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    updateAdminUI();
+    showToast('লগআউট হয়েছে');
+  }
+
+  function resetToken() {
+    if (!confirm('টোকেন রিসেট করবেন?')) return;
+    localStorage.removeItem(GITHUB_TOKEN_KEY);
+    githubToken = '';
+    rateLimitBackoffUntil = 0;
+    logoutAdmin();
+    showToast('টোকেন রিসেট হয়েছে');
+  }
+
+  function closeLogin() { document.getElementById('loginModal').classList.remove('active'); }
+
+  function updateAdminUI() {
+    const addBtn = document.getElementById('addBtn');
+    const adminBar = document.getElementById('adminBar');
+    const adminBtn = document.getElementById('adminBtn');
+    if (isAdmin) {
+      addBtn.style.display = 'inline-flex';
+      adminBar.classList.add('visible');
+      adminBtn.innerHTML = '👤 <span>অ্যাডমিন</span>';
+      adminBtn.classList.add('admin-btn-active');
+    } else {
+      addBtn.style.display = 'none';
+      adminBar.classList.remove('visible');
+      adminBtn.innerHTML = '🔐 <span>অ্যাডমিন</span>';
+      adminBtn.classList.remove('admin-btn-active');
+    }
+    renderAll();
+  }
+
+  // =====================================================
+  // ===== LOCK SYSTEM ===================================
+  // =====================================================
+  function isCategoryLocked(cat) { return !!data.lockedCategories[cat]; }
+  function subKey(cat, sub) { return cat + '::' + sub; }
+  function isSubcategoryLocked(cat, sub) {
+    if (isCategoryLocked(cat)) return true;
+    return !!data.lockedSubcategories[subKey(cat, sub)];
+  }
+  function isCategoryUnlockedInSession(cat) { return sessionStorage.getItem('unlocked_cat_' + cat) === 'true'; }
+  function isSubcategoryUnlockedInSession(cat, sub) {
+    if (isCategoryUnlockedInSession(cat)) return true;
+    return sessionStorage.getItem('unlocked_sub_' + subKey(cat, sub)) === 'true';
+  }
+
+  function openLockCategoryModal(cat) {
+    if (!isAdmin) return;
+    pendingLockType = 'category'; pendingLockCategory = cat; pendingLockSubName = null;
+    document.getElementById('lockModalTitle').textContent = '🔒 ক্যাটাগরি লক করুন';
+    document.getElementById('lockCatName').textContent = `ক্যাটাগরি: ${cat}`;
+    document.getElementById('catLockPassword').value = '';
+    document.getElementById('catLockPasswordConfirm').value = '';
+    document.getElementById('lockModal').classList.add('active');
+  }
+  function openLockSubcategoryModal(cat, sub) {
+    if (!isAdmin) return;
+    pendingLockType = 'subcategory'; pendingLockCategory = cat; pendingLockSubName = sub;
+    document.getElementById('lockModalTitle').textContent = '🔒 সাব-ক্যাটাগরি লক করুন';
+    document.getElementById('lockCatName').textContent = `${cat} › ${sub}`;
+    document.getElementById('catLockPassword').value = '';
+    document.getElementById('catLockPasswordConfirm').value = '';
+    document.getElementById('lockModal').classList.add('active');
+  }
+  function closeLockModal() {
+    document.getElementById('lockModal').classList.remove('active');
+    pendingLockType = null; pendingLockCategory = null; pendingLockSubName = null;
+  }
+
+  async function confirmLockCategory() {
+    const pwd = document.getElementById('catLockPassword').value;
+    const pwdConfirm = document.getElementById('catLockPasswordConfirm').value;
+    if (!pwd || pwd.length < 3) { showToast('কমপক্ষে ৩ অক্ষর!', false); return; }
+    if (pwd !== pwdConfirm) { showToast('দুইটি মিলছে না!', false); return; }
+    const hash = hashPassword(pwd);
+    let commitMsg = '';
+    if (pendingLockType === 'subcategory') {
+      const key = subKey(pendingLockCategory, pendingLockSubName);
+      data.lockedSubcategories[key] = hash;
+      sessionStorage.removeItem('unlocked_sub_' + key);
+      commitMsg = `Lock sub: ${pendingLockCategory}/${pendingLockSubName}`;
+    } else {
+      data.lockedCategories[pendingLockCategory] = hash;
+      sessionStorage.removeItem('unlocked_cat_' + pendingLockCategory);
+      commitMsg = `Lock cat: ${pendingLockCategory}`;
+    }
+    closeLockModal(); renderAll();
+    try { await saveToGitHub(commitMsg); showToast(`🔒 লক করা হয়েছে!`); }
+    catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+
+  function openUnlockCategoryModal(cat) {
+    pendingUnlockType = 'category'; pendingUnlockCategory = cat; pendingUnlockSubName = null;
+    document.getElementById('unlockTitle').textContent = '🔓 ক্যাটাগরি আনলক';
+    document.getElementById('unlockCatName').textContent = `ক্যাটাগরি: ${cat}`;
+    document.getElementById('unlockPassword').value = '';
+    document.getElementById('unlockModal').classList.add('active');
+    setTimeout(() => document.getElementById('unlockPassword').focus(), 100);
+  }
+  function openUnlockSubcategoryModal(cat, sub) {
+    pendingUnlockType = 'subcategory'; pendingUnlockCategory = cat; pendingUnlockSubName = sub;
+    document.getElementById('unlockTitle').textContent = '🔓 সাব-ক্যাটাগরি আনলক';
+    document.getElementById('unlockCatName').textContent = `${cat} › ${sub}`;
+    document.getElementById('unlockPassword').value = '';
+    document.getElementById('unlockModal').classList.add('active');
+    setTimeout(() => document.getElementById('unlockPassword').focus(), 100);
+  }
+  function closeUnlockModal() {
+    document.getElementById('unlockModal').classList.remove('active');
+    pendingUnlockType = null; pendingUnlockCategory = null; pendingUnlockSubName = null;
+  }
+
+  function confirmUnlockCategory() {
+    const pwd = document.getElementById('unlockPassword').value;
+    if (pendingUnlockType === 'subcategory') {
+      const key = subKey(pendingUnlockCategory, pendingUnlockSubName);
+      const stored = data.lockedSubcategories[key];
+      if (hashPassword(pwd) === stored) {
+        sessionStorage.setItem('unlocked_sub_' + key, 'true');
+        const cat = pendingUnlockCategory, sub = pendingUnlockSubName;
+        closeUnlockModal();
+        activeCategory = cat; activeSubcategory = sub; expandedCats[cat] = true; currentPage = 1;
+        renderAll(); showToast(`🔓 খোলা হয়েছে!`);
+      } else { showToast('❌ ভুল পাসওয়ার্ড!', false); document.getElementById('unlockPassword').value = ''; }
+    } else {
+      if (hashPassword(pwd) === data.lockedCategories[pendingUnlockCategory]) {
+        sessionStorage.setItem('unlocked_cat_' + pendingUnlockCategory, 'true');
+        const cat = pendingUnlockCategory;
+        closeUnlockModal();
+        activeCategory = cat; activeSubcategory = null; expandedCats[cat] = true; currentPage = 1;
+        renderAll(); showToast(`🔓 "${cat}" খোলা হয়েছে!`);
+      } else { showToast('❌ ভুল পাসওয়ার্ড!', false); document.getElementById('unlockPassword').value = ''; }
+    }
+  }
+
+  async function permanentlyUnlockCategory(cat) {
+    if (!isAdmin) return;
+    if (!confirm(`"${cat}" স্থায়ীভাবে আনলক?`)) return;
+    delete data.lockedCategories[cat];
+    sessionStorage.removeItem('unlocked_cat_' + cat);
+    renderAll();
+    try { await saveToGitHub(`Unlock cat: ${cat}`); showToast(`🔓 আনলক হয়েছে!`); renderCatManage(); }
+    catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+  async function permanentlyUnlockSubcategory(cat, sub) {
+    if (!isAdmin) return;
+    if (!confirm(`"${cat} › ${sub}" আনলক?`)) return;
+    const key = subKey(cat, sub);
+    delete data.lockedSubcategories[key];
+    sessionStorage.removeItem('unlocked_sub_' + key);
+    renderAll();
+    try { await saveToGitHub(`Unlock sub: ${cat}/${sub}`); showToast(`🔓 আনলক হয়েছে!`); renderCatManage(); }
+    catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+
+  // =====================================================
+  // ===== SIDEBAR VISIBILITY ============================
+  // =====================================================
+  function toggleSidebarVisibility() {
+    const sidebar = document.getElementById('sidebar');
+    const toggle = document.getElementById('sidebarToggle');
+    const isHidden = sidebar.classList.toggle('hidden');
+    toggle.classList.toggle('active', !isHidden);
+    localStorage.setItem(SIDEBAR_STATE_KEY, isHidden ? 'hidden' : 'visible');
+    if (window.innerWidth <= 768 && !isHidden) document.getElementById('sidebarOverlay').classList.add('active');
+    else document.getElementById('sidebarOverlay').classList.remove('active');
+  }
+  function restoreSidebarState() {
+    const state = localStorage.getItem(SIDEBAR_STATE_KEY);
+    const sidebar = document.getElementById('sidebar');
+    const toggle = document.getElementById('sidebarToggle');
+    if (state === 'hidden') { sidebar.classList.add('hidden'); toggle.classList.remove('active'); }
+    else { sidebar.classList.remove('hidden'); toggle.classList.add('active'); }
+  }
+  function closeSidebarMobile() {
+    if (window.innerWidth <= 768) {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.add('hidden');
+      document.getElementById('sidebarToggle').classList.remove('active');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+      localStorage.setItem(SIDEBAR_STATE_KEY, 'hidden');
+    }
+  }
+
+  // =====================================================
+  // ===== SIDEBAR RENDER ================================
+  // =====================================================
+  function renderSidebar() {
+    const container = document.getElementById('sidebarContent');
+    const totalVisible = data.prompts.filter(p => {
+      if (isCategoryLocked(p.category)) return isCategoryUnlockedInSession(p.category);
+      if (isSubcategoryLocked(p.category, p.subcategory)) return isSubcategoryUnlockedInSession(p.category, p.subcategory);
+      return true;
+    }).length;
+    document.getElementById('totalCount').textContent = totalVisible;
+
+    let html = `
+      <div class="cat-group">
+        <div class="cat-main ${!activeCategory ? 'active' : ''}" onclick="selectCategory(null)">
+          <div class="cat-main-info"><span>🏠</span><span class="cat-main-name">সব প্রম্পট</span></div>
+          <span class="cat-main-count">${totalVisible}</span>
+        </div>
+      </div>
+    `;
+
+    data.categoryTree.forEach(cat => {
+      const catLocked = isCategoryLocked(cat.name);
+      const catUnlocked = isCategoryUnlockedInSession(cat.name);
+      const expanded = expandedCats[cat.name];
+      const visibleCount = data.prompts.filter(p => {
+        if (p.category !== cat.name) return false;
+        if (catLocked) return catUnlocked;
+        if (isSubcategoryLocked(cat.name, p.subcategory)) return isSubcategoryUnlockedInSession(cat.name, p.subcategory);
+        return true;
+      }).length;
+      const isActive = activeCategory === cat.name && !activeSubcategory;
+
+      html += `
+        <div class="cat-group ${expanded ? 'expanded' : ''}">
+          <div class="cat-main ${isActive ? 'active' : ''}" onclick="toggleCategory('${cat.name.replace(/'/g, "\\'")}')">
+            <div class="cat-main-info">
+              <span class="cat-main-arrow">▶</span>
+              <span class="cat-main-name">${catLocked ? '🔒 ' : ''}${cat.name}</span>
+            </div>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <span class="cat-main-count">${visibleCount}</span>
+              ${isAdmin ? `<span class="lock-mini" onclick="event.stopPropagation(); ${catLocked ? `openUnlockCategoryModal('${cat.name.replace(/'/g, "\\'")}')` : `openLockCategoryModal('${cat.name.replace(/'/g, "\\'")}')`}">${catLocked ? '🔓' : '🔒'}</span>` : ''}
+            </div>
+          </div>
+          <div class="subcat-list">
+      `;
+      if (cat.subs && cat.subs.length > 0) {
+        cat.subs.forEach(sub => {
+          const subLocked = isSubcategoryLocked(cat.name, sub.name);
+          const subCount = data.prompts.filter(p => p.category === cat.name && p.subcategory === sub.name).length;
+          const subActive = activeCategory === cat.name && activeSubcategory === sub.name;
+          const showLockIcon = subLocked && !catLocked;
+          html += `
+            <div class="subcat-item ${subActive ? 'active' : ''}" onclick="event.stopPropagation(); selectSubcategory('${cat.name.replace(/'/g, "\\'")}', '${sub.name.replace(/'/g, "\\'")}')">
+              <span class="subcat-dot"></span>
+              <span class="subcat-name">${showLockIcon ? '🔒 ' : ''}${sub.name}</span>
+              <span class="subcat-count">${subCount}</span>
+              ${isAdmin && !catLocked ? `<span class="lock-mini" onclick="event.stopPropagation(); ${subLocked ? `openUnlockSubcategoryModal('${cat.name.replace(/'/g, "\\'")}', '${sub.name.replace(/'/g, "\\'")}')` : `openLockSubcategoryModal('${cat.name.replace(/'/g, "\\'")}', '${sub.name.replace(/'/g, "\\'")}')`}">${subLocked ? '🔓' : '🔒'}</span>` : ''}
+            </div>
+          `;
+        });
+      } else {
+        html += `<div class="subcat-item" style="opacity:0.5;cursor:default;">সাব-ক্যাটাগরি নেই</div>`;
+      }
+      html += `</div></div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  // =====================================================
+  // ===== BREADCRUMB ====================================
+  // =====================================================
+  function renderBreadcrumbAndTitle() {
+    const bc = document.getElementById('breadcrumb');
+    let html = `<span class="breadcrumb-item ${!activeCategory ? 'current' : ''}" onclick="selectCategory(null)">🏠 সব</span>`;
+    if (activeCategory) {
+      html += `<span class="breadcrumb-sep">›</span>`;
+      html += `<span class="breadcrumb-item ${!activeSubcategory ? 'current' : ''}" onclick="selectCategory('${activeCategory.replace(/'/g, "\\'")}')">${activeCategory}</span>`;
+    }
+    if (activeSubcategory) {
+      html += `<span class="breadcrumb-sep">›</span>`;
+      html += `<span class="breadcrumb-item current">${activeSubcategory}</span>`;
+    }
+    bc.innerHTML = html;
+    let title = 'সব প্রম্পট';
+    if (activeCategory && activeSubcategory) title = `${activeCategory} › ${activeSubcategory}`;
+    else if (activeCategory) title = activeCategory;
+    document.querySelector('#sectionTitle span').textContent = title;
+  }
+
+  // =====================================================
+  // ===== FIND & REPLACE ================================
+  // =====================================================
+  function updateFindReplaceBar() {
+    const bar = document.getElementById('findReplaceBar');
+    if (!bar) return;
+    if (activeCategory) {
+      bar.classList.add('visible');
+      const scopeEl = document.getElementById('frScope');
+      scopeEl.textContent = activeSubcategory ? `${activeCategory} › ${activeSubcategory}` : activeCategory;
+      const modeEl = document.getElementById('frMode');
+      const saveBtn = document.getElementById('frSaveBtn');
+      const resetBtn = document.getElementById('frResetBtn');
+      const canSave = isAdmin && githubToken;
+      if (canSave) {
+        modeEl.textContent = '💾 সেভ মোড';
+        modeEl.style.color = '#4ade80';
+        modeEl.style.borderColor = 'rgba(34,197,94,0.5)';
+        saveBtn.textContent = '💾 Save';
+        saveBtn.title = 'GitHub-এ সেভ করুন (সবাই দেখতে পাবেন)';
+      } else {
+        modeEl.textContent = localDirty ? '⚡ লোকাল • সংরক্ষিত' : '⚡ লোকাল মোড';
+        modeEl.style.color = '#fbbf24';
+        modeEl.style.borderColor = 'rgba(251,191,36,0.5)';
+        saveBtn.textContent = '⚡ Apply';
+        saveBtn.title = 'এই ব্রাউজারে সংরক্ষণ করুন';
+      }
+      if (resetBtn) resetBtn.style.display = localDirty ? 'inline-flex' : 'none';
+      updateMatchCount();
+    } else bar.classList.remove('visible');
+  }
+
+  function getReplaceScopePrompts() {
+    return data.prompts.filter(p => {
+      if (activeCategory && p.category !== activeCategory) return false;
+      if (activeSubcategory && p.subcategory !== activeSubcategory) return false;
+      return true;
+    });
+  }
+  function countMatchesIn(find) {
+    if (!find) return 0;
+    let count = 0;
+    getReplaceScopePrompts().forEach(p => {
+      if (p.title) count += p.title.split(find).length - 1;
+      if (p.content) count += p.content.split(find).length - 1;
+    });
+    return count;
+  }
+  function updateMatchCount() {
+    const findEl = document.getElementById('frFind');
+    const countEl = document.getElementById('frCount');
+    if (!findEl || !countEl) return;
+    const find = findEl.value;
+    const n = countMatchesIn(find);
+    countEl.textContent = `${n} মিল`;
+    countEl.classList.remove('has-matches', 'no-matches');
+    if (find) countEl.classList.add(n > 0 ? 'has-matches' : 'no-matches');
+  }
+  function clearFindReplace() {
+    const findEl = document.getElementById('frFind');
+    const replaceEl = document.getElementById('frReplace');
+    if (findEl) findEl.value = '';
+    if (replaceEl) replaceEl.value = '';
+    renderPrompts();
+  }
+
+  async function executeReplace() {
+    if (!activeCategory) { showToast('প্রথমে একটি ক্যাটাগরি সিলেক্ট করুন!', false); return; }
+    const findEl = document.getElementById('frFind');
+    const replaceEl = document.getElementById('frReplace');
+    const find = findEl.value;
+    const replace = replaceEl.value;
+    if (!find) { showToast('❌ Find টেক্সট দিন!', false); return; }
+    const scope = activeSubcategory ? `${activeCategory} › ${activeSubcategory}` : activeCategory;
+    let replacementCount = 0;
+    const changedPrompts = [];
+    data.prompts.forEach(p => {
+      if (p.category !== activeCategory) return;
+      if (activeSubcategory && p.subcategory !== activeSubcategory) return;
+      let changed = false;
+      if (p.title && p.title.includes(find)) { replacementCount += p.title.split(find).length - 1; p.title = p.title.split(find).join(replace); changed = true; }
+      if (p.content && p.content.includes(find)) { replacementCount += p.content.split(find).length - 1; p.content = p.content.split(find).join(replace); changed = true; }
+      if (changed) changedPrompts.push(p);
+    });
+    if (changedPrompts.length === 0) { showToast('❌ কোনো মিল পাওয়া যায়নি!', false); return; }
+    currentlyCopiedId = null;
+    findEl.value = ''; replaceEl.value = '';
+    const canSave = isAdmin && githubToken;
+    changedPrompts.forEach(p => { localOverrides[p.id] = { title: p.title, content: p.content }; });
+    saveLocalOverrides();
+    renderPrompts();
+    if (canSave) {
+      try {
+        await saveToGitHub(`Find & Replace in ${scope}: "${find}" → "${replace}"`);
+        clearOverridesForPrompts(changedPrompts.map(p => p.id));
+        renderPrompts();
+        showToast(`✅ ${changedPrompts.length} টি প্রম্পটে ${replacementCount} টি রিপ্লেস হয়েছে! (GitHub-এ সেভ)`);
+      } catch (e) { showToast(`⚡ ব্রাউজারে সংরক্ষিত কিন্তু GitHub সেভ ব্যর্থ: ${e.message}`, false); }
+    } else showToast(`⚡ ${changedPrompts.length} টি প্রম্পটে ${replacementCount} টি রিপ্লেস হয়েছে! (ব্রাউজারে সংরক্ষিত)`);
+  }
+
+  // =====================================================
+  // ===== FILTER & RENDER ===============================
+  // =====================================================
+  function getFilteredPrompts() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    return data.prompts.filter(p => {
+      if (isCategoryLocked(p.category) && !isCategoryUnlockedInSession(p.category)) return false;
+      if (isSubcategoryLocked(p.category, p.subcategory) && !isSubcategoryUnlockedInSession(p.category, p.subcategory)) return false;
+      if (activeCategory && p.category !== activeCategory) return false;
+      if (activeSubcategory && p.subcategory !== activeSubcategory) return false;
+      if (query) {
+        const match = p.title.toLowerCase().includes(query) ||
+          p.content.toLowerCase().includes(query) ||
+          (p.category || '').toLowerCase().includes(query) ||
+          (p.subcategory || '').toLowerCase().includes(query);
+        if (!match) return false;
+      }
+      return true;
+    }).sort((a, b) => b.date - a.date);
+  }
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+  function highlightMatches(escapedHtml, find) {
+    if (!find) return escapedHtml;
+    const f = escapeHtml(find);
+    if (!f) return escapedHtml;
+    return escapedHtml.split(f).join(`<mark class="fr-highlight">${f}</mark>`);
+  }
+
+  function renderPrompts() {
+    renderSidebar();
+    renderBreadcrumbAndTitle();
+    updateFindReplaceBar();
+    const frFind = activeCategory ? (document.getElementById('frFind')?.value || '') : '';
+    const grid = document.getElementById('promptsGrid');
+    const allFiltered = getFilteredPrompts();
+    const totalItems = allFiltered.length;
+    const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+    if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+    const endIdx = startIdx + ITEMS_PER_PAGE;
+    const pageItems = allFiltered.slice(startIdx, endIdx);
+    document.getElementById('sectionCount').textContent = totalItems;
+    document.getElementById('sectionInfo').textContent = totalItems > 0
+      ? `পেজ ${currentPage}/${totalPages} — ${startIdx + 1}-${Math.min(endIdx, totalItems)} দেখানো হচ্ছে`
+      : '';
+    if (pageItems.length === 0) {
+      grid.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><h3>কোনো প্রম্পট পাওয়া যায়নি</h3><p>${isAdmin ? 'নতুন প্রম্পট যোগ করুন' : 'অন্য ক্যাটাগরি চেষ্টা করুন'}</p></div>`;
+      renderPagination(0);
+      return;
+    }
+    grid.innerHTML = pageItems.map(p => {
+      const isActiveCopy = currentlyCopiedId === p.id;
+      return `
+        <div class="prompt-card ${isActiveCopy ? 'copied-active' : ''}" data-id="${p.id}">
+          <div class="card-header">
+            <div class="card-tags">
+              <span class="card-cat">${escapeHtml(p.category)}</span>
+              ${p.subcategory ? `<span class="card-subcat">${escapeHtml(p.subcategory)}</span>` : ''}
+            </div>
+            ${isAdmin ? `<div class="card-actions">
+              <button class="icon-btn" onclick="editPrompt('${p.id}')" title="এডিট">✏️</button>
+              <button class="icon-btn delete" onclick="deletePrompt('${p.id}')" title="ডিলিট">🗑</button>
+            </div>` : ''}
+          </div>
+          <h3 class="prompt-title">${highlightMatches(escapeHtml(p.title), frFind)}</h3>
+          <div class="prompt-content">${highlightMatches(escapeHtml(p.content), frFind)}</div>
+          <div class="prompt-footer">
+            <span class="prompt-date">${formatDate(p.date)}</span>
+            <button class="copy-btn ${isActiveCopy ? 'copied' : ''}" onclick="copyPrompt('${p.id}', this)">${isActiveCopy ? '📌 কপি করা' : '📋 কপি'}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    const container = document.getElementById('pagination');
+    if (totalPages <= 1) { container.innerHTML = ''; return; }
+    let html = '';
+    html += `<button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>◀ Prev</button>`;
+    const pages = [];
+    const maxShow = 7;
+    if (totalPages <= maxShow) { for (let i = 1; i <= totalPages; i++) pages.push(i); }
+    else {
+      if (currentPage <= 4) { for (let i = 1; i <= 5; i++) pages.push(i); pages.push('...'); pages.push(totalPages); }
+      else if (currentPage >= totalPages - 3) { pages.push(1); pages.push('...'); for (let i = totalPages - 4; i <= totalPages; i++) pages.push(i); }
+      else { pages.push(1); pages.push('...'); for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i); pages.push('...'); pages.push(totalPages); }
+    }
+    pages.forEach(p => {
+      if (p === '...') html += `<span class="page-dots">…</span>`;
+      else html += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+    });
+    html += `<button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next ▶</button>`;
+    container.innerHTML = html;
+  }
+
+  function goToPage(page) {
+    if (page < 1) return;
+    currentPage = page;
+    renderPrompts();
+    document.getElementById('contentArea').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function renderAll() { renderPrompts(); }
+
+  // =====================================================
+  // ===== NAVIGATION ====================================
+  // =====================================================
+  function toggleCategory(catName) {
+    const locked = isCategoryLocked(catName);
+    if (locked && !isCategoryUnlockedInSession(catName)) { openUnlockCategoryModal(catName); return; }
+    expandedCats[catName] = !expandedCats[catName];
+    activeCategory = catName; activeSubcategory = null; currentPage = 1;
+    renderPrompts();
+    document.getElementById('contentArea').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function selectSubcategory(catName, subName) {
+    const catLocked = isCategoryLocked(catName);
+    const subLocked = isSubcategoryLocked(catName, subName);
+    if (catLocked && !isCategoryUnlockedInSession(catName)) { openUnlockCategoryModal(catName); return; }
+    if (subLocked && !isSubcategoryUnlockedInSession(catName, subName)) { openUnlockSubcategoryModal(catName, subName); return; }
+    activeCategory = catName; activeSubcategory = subName; expandedCats[catName] = true; currentPage = 1;
+    renderPrompts();
+    document.getElementById('contentArea').scrollTo({ top: 0, behavior: 'smooth' });
+    closeSidebarMobile();
+  }
+  function selectCategory(catName) {
+    if (catName === null) { activeCategory = null; activeSubcategory = null; }
+    else {
+      const locked = isCategoryLocked(catName);
+      if (locked && !isCategoryUnlockedInSession(catName)) { openUnlockCategoryModal(catName); return; }
+      activeCategory = catName; activeSubcategory = null;
+    }
+    currentPage = 1;
+    renderPrompts();
+    document.getElementById('contentArea').scrollTo({ top: 0, behavior: 'smooth' });
+    closeSidebarMobile();
+  }
+  function resetAll() {
+    activeCategory = null; activeSubcategory = null;
+    document.getElementById('searchInput').value = '';
+    currentPage = 1;
+    renderPrompts();
+    document.getElementById('contentArea').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function onSearchInput() { currentPage = 1; renderPrompts(); }
+
+  // =====================================================
+  // ===== COPY ==========================================
+  // =====================================================
+  async function copyPrompt(id, btn) {
+    const p = data.prompts.find(x => x.id === id);
+    if (!p) return;
+    try { await navigator.clipboard.writeText(p.content); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = p.content; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+    currentlyCopiedId = id;
+    applyCopiedActive();
+    showToast('✅ প্রম্পট কপি হয়েছে!');
+  }
+  function applyCopiedActive() {
+    document.querySelectorAll('.prompt-card').forEach(card => {
+      const cardId = card.dataset.id;
+      const copyBtn = card.querySelector('.copy-btn');
+      if (cardId === currentlyCopiedId) {
+        card.classList.add('copied-active');
+        if (copyBtn) { copyBtn.classList.add('copied'); copyBtn.innerHTML = '📌 কপি করা'; }
+      } else {
+        card.classList.remove('copied-active');
+        if (copyBtn) { copyBtn.classList.remove('copied'); copyBtn.innerHTML = '📋 কপি'; }
+      }
+    });
+  }
+
+  // =====================================================
+  // ===== HELPERS =======================================
+  // =====================================================
+  function formatDate(ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    const diff = Math.floor((now - d) / 86400000);
+    if (diff === 0) return 'আজ';
+    if (diff === 1) return 'গতকাল';
+    if (diff < 7) return `${diff} দিন আগে`;
+    return d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function updateCategorySelect() {
+    const sel = document.getElementById('promptCategory');
+    sel.innerHTML = data.categoryTree.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+    updateSubcatSelect();
+  }
+  function updateSubcatSelect() {
+    const catSel = document.getElementById('promptCategory');
+    const subSel = document.getElementById('promptSubcategory');
+    const cat = data.categoryTree.find(c => c.name === catSel.value);
+    if (cat && cat.subs && cat.subs.length > 0) {
+      subSel.innerHTML = cat.subs.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+    } else subSel.innerHTML = '<option value="সাধারণ">সাধারণ</option>';
+  }
+
+  // =====================================================
+  // ===== CRUD ==========================================
+  // =====================================================
+  function openModal() {
+    if (!isAdmin) { showToast('অ্যাডমিন লগইন করুন!', false); return; }
+    editingId = null;
+    document.getElementById('modalTitle').textContent = 'নতুন প্রম্পট যোগ করুন';
+    document.getElementById('promptTitle').value = '';
+    document.getElementById('promptContent').value = '';
+    updateCategorySelect();
+    if (activeCategory) {
+      document.getElementById('promptCategory').value = activeCategory;
+      updateSubcatSelect();
+      if (activeSubcategory) document.getElementById('promptSubcategory').value = activeSubcategory;
+    }
+    document.getElementById('modal').classList.add('active');
+    setTimeout(() => document.getElementById('promptTitle').focus(), 100);
+  }
+  function closeModal() { document.getElementById('modal').classList.remove('active'); editingId = null; }
+
+  function editPrompt(id) {
+    if (!isAdmin) return;
+    const p = data.prompts.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('modalTitle').textContent = 'প্রম্পট এডিট করুন';
+    document.getElementById('promptTitle').value = p.title;
+    updateCategorySelect();
+    document.getElementById('promptCategory').value = p.category;
+    updateSubcatSelect();
+    document.getElementById('promptSubcategory').value = p.subcategory || 'সাধারণ';
+    document.getElementById('promptContent').value = p.content;
+    document.getElementById('modal').classList.add('active');
+  }
+
+  async function savePrompt() {
+    if (!isAdmin) return;
+    const title = document.getElementById('promptTitle').value.trim();
+    const category = document.getElementById('promptCategory').value;
+    const subcategory = document.getElementById('promptSubcategory').value;
+    const content = document.getElementById('promptContent').value.trim();
+    if (!title || !content) { showToast('শিরোনাম ও টেক্সট দিন!', false); return; }
+    const wasEditing = !!editingId;
+    const editingIdSnapshot = editingId;
+    if (wasEditing) {
+      const p = data.prompts.find(x => x.id === editingId);
+      if (p) { p.title = title; p.category = category; p.subcategory = subcategory; p.content = content; p.date = Date.now(); }
+    } else {
+      data.prompts.push({
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 7),
+        title, category, subcategory, content, date: Date.now()
+      });
+    }
+    renderPrompts(); closeModal();
+    try {
+      await saveToGitHub(wasEditing ? 'Edit prompt' : 'Add new prompt');
+      if (wasEditing && editingIdSnapshot) clearOverridesForPrompts([editingIdSnapshot]);
+      renderPrompts();
+      showToast(wasEditing ? '✅ আপডেট হয়েছে!' : '✅ যোগ হয়েছে!');
+    } catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+
+  async function deletePrompt(id) {
+    if (!isAdmin) return;
+    if (!confirm('ডিলিট করবেন?')) return;
+    data.prompts = data.prompts.filter(p => p.id !== id);
+    if (currentlyCopiedId === id) currentlyCopiedId = null;
+    clearOverridesForPrompts([id]);
+    renderPrompts();
+    try { await saveToGitHub('Delete prompt'); showToast('🗑 ডিলিট হয়েছে!'); }
+    catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+
+  // =====================================================
+  // ===== DRAG & DROP CATEGORY MANAGEMENT ===============
+  // =====================================================
+  function isInteractiveTarget(e) {
+    const t = _mousedownTarget;
+    if (!t) return false;
+    const tag = t.tagName;
+    if (['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT', 'A', 'OPTION'].includes(tag)) return true;
+    if (t.closest && t.closest('button')) return true;
+    if (t.closest && t.closest('input,textarea,select')) return true;
+    return false;
+  }
+
+  function clearDragIndicators() {
+    document.querySelectorAll('.cat-manage-item, .subcat-manage-item').forEach(el => {
+      el.classList.remove('dragging', 'drop-above', 'drop-below');
+    });
+  }
+
+  function onCatDragStart(e, idx) {
+    if (isInteractiveTarget(e)) { e.preventDefault(); return; }
+    dragState = { type: 'cat', idx, catIdx: null };
+    e.currentTarget.classList.add('dragging');
+    try {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', 'cat:' + idx);
+    } catch (err) {}
+  }
+  function onCatDragOver(e, idx) {
+    if (dragState.type !== 'cat') return;
+    e.preventDefault();
+    try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+    document.querySelectorAll('.cat-manage-item').forEach(el => el.classList.remove('drop-above', 'drop-below'));
+    if (dragState.idx === idx) return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const mid = rect.top + rect.height / 2;
+    el.classList.add(e.clientY < mid ? 'drop-above' : 'drop-below');
+  }
+  function onCatDrop(e, idx) {
+    if (dragState.type !== 'cat') return;
+    e.preventDefault();
+    const from = dragState.idx;
+    const to = idx;
+    if (from === null || to === null || from === to) {
+      clearDragIndicators();
+      dragState = { type: null, idx: null, catIdx: null };
+      return;
+    }
+    const arr = data.categoryTree;
+    const [moved] = arr.splice(from, 1);
+    arr.splice(to, 0, moved);
+    dragState = { type: null, idx: null, catIdx: null };
+    clearDragIndicators();
+    persistCategoryOrder('Reorder categories');
+  }
+  function onCatDragEnd(e) {
+    clearDragIndicators();
+    dragState = { type: null, idx: null, catIdx: null };
+  }
+
+  function onSubDragStart(e, catIdx, subIdx) {
+    if (isInteractiveTarget(e)) { e.preventDefault(); return; }
+    e.stopPropagation();
+    dragState = { type: 'sub', catIdx, idx: subIdx };
+    e.currentTarget.classList.add('dragging');
+    try {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', 'sub:' + catIdx + ':' + subIdx);
+    } catch (err) {}
+  }
+  function onSubDragOver(e, catIdx, subIdx) {
+    if (dragState.type !== 'sub' || dragState.catIdx !== catIdx) return;
+    e.preventDefault();
+    e.stopPropagation();
+    try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+    document.querySelectorAll('.subcat-manage-item').forEach(el => el.classList.remove('drop-above', 'drop-below'));
+    if (dragState.idx === subIdx) return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const mid = rect.top + rect.height / 2;
+    el.classList.add(e.clientY < mid ? 'drop-above' : 'drop-below');
+  }
+  function onSubDrop(e, catIdx, subIdx) {
+    if (dragState.type !== 'sub' || dragState.catIdx !== catIdx) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const from = dragState.idx;
+    const to = subIdx;
+    if (from === null || to === null || from === to) {
+      clearDragIndicators();
+      dragState = { type: null, idx: null, catIdx: null };
+      return;
+    }
+    const subs = data.categoryTree[catIdx].subs;
+    const [moved] = subs.splice(from, 1);
+    subs.splice(to, 0, moved);
+    dragState = { type: null, idx: null, catIdx: null };
+    clearDragIndicators();
+    persistCategoryOrder('Reorder subcategories');
+  }
+  function onSubDragEnd(e) {
+    clearDragIndicators();
+    dragState = { type: null, idx: null, catIdx: null };
+  }
+
+  async function persistCategoryOrder(commitMsg) {
+    renderCatManage();
+    renderAll();
+    if (!githubToken) { showToast('✅ অর্ডার আপডেট হয়েছে! (লোকাল)'); return; }
+    try {
+      await saveToGitHub(commitMsg);
+      showToast('✅ অর্ডার সেভ হয়েছে!');
+    } catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+
+  // =====================================================
+  // ===== CATEGORY MANAGE MODAL =========================
+  // =====================================================
+  function openCategoryManage() {
+    if (!isAdmin) return;
+    renderCatManage();
+    document.getElementById('catModal').classList.add('active');
+  }
+  function closeCategoryManage() { document.getElementById('catModal').classList.remove('active'); }
+
+  function renderCatManage() {
+    const body = document.getElementById('catModalBody');
+    body.innerHTML = `
+      <div class="drag-hint">
+        <span class="drag-hint-icon">⋮⋮</span>
+        <span>ড্রাগ হ্যান্ডেল ধরে উপরে-নিচে টেনে ক্যাটাগরি ও সাব-ক্যাটাগরির অর্ডার পরিবর্তন করুন</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:18px;">
+        <input type="text" id="newCatInput" placeholder="নতুন ক্যাটাগরি..."
+          style="flex:1;padding:10px 14px;background:rgba(8,14,26,0.65);border:1px solid rgba(255,194,75,0.2);border-radius:11px;color:var(--text);font-size:13px;outline:none;">
+        <button class="btn btn-success btn-sm" onclick="addNewCategory()">➕ যোগ</button>
+      </div>
+      <div class="cat-manage-list">
+        ${data.categoryTree.map((cat, idx) => {
+          const catLocked = isCategoryLocked(cat.name);
+          const count = data.prompts.filter(p => p.category === cat.name).length;
+          return `
+            <div class="cat-manage-item" data-cat-idx="${idx}"
+                 draggable="true"
+                 ondragstart="onCatDragStart(event, ${idx})"
+                 ondragover="onCatDragOver(event, ${idx})"
+                 ondrop="onCatDrop(event, ${idx})"
+                 ondragend="onCatDragEnd(event)"
+                 style="padding:14px;background:rgba(8,14,26,0.5);border:1px solid ${catLocked ? 'rgba(245,158,11,0.5)' : 'rgba(255,194,75,0.2)'};border-radius:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                  <span class="drag-handle" title="ড্রাগ করে সরান">⋮⋮</span>
+                  <span>${catLocked ? '🔒' : '📁'}</span>
+                  <div style="min-width:0;">
+                    <div style="font-weight:600;font-size:14px;">${escapeHtml(cat.name)}</div>
+                    <div style="font-size:11px;color:var(--text-muted);">${count} প্রম্পট • ${cat.subs.length} সাব-ক্যাটাগরি</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  ${catLocked
+                    ? `<button class="btn btn-warning btn-sm" onclick="permanentlyUnlockCategory('${cat.name.replace(/'/g, "\\'")}')">🔓 আনলক</button>`
+                    : `<button class="btn btn-ghost btn-sm" onclick="closeCategoryManage();openLockCategoryModal('${cat.name.replace(/'/g, "\\'")}')">🔒 লক</button>`
+                  }
+                  <button class="icon-btn delete" onclick="deleteCategory('${cat.name.replace(/'/g, "\\'")}')" title="ডিলিট">🗑</button>
+                </div>
+              </div>
+              <div class="subcat-manage-list" style="padding-left:26px;display:flex;flex-direction:column;gap:6px;">
+                ${cat.subs.map((sub, sIdx) => {
+                  const subKeyStr = subKey(cat.name, sub.name);
+                  const subLocked = !!data.lockedSubcategories[subKeyStr];
+                  return `
+                    <div class="subcat-manage-item" data-cat-idx="${idx}" data-sub-idx="${sIdx}"
+                         draggable="true"
+                         ondragstart="onSubDragStart(event, ${idx}, ${sIdx})"
+                         ondragover="onSubDragOver(event, ${idx}, ${sIdx})"
+                         ondrop="onSubDrop(event, ${idx}, ${sIdx})"
+                         ondragend="onSubDragEnd(event)"
+                         style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(15,23,42,0.55);border-radius:8px;font-size:12px;gap:8px;border:1px solid ${subLocked ? 'rgba(245,158,11,0.4)' : 'transparent'};">
+                      <span style="color:var(--text-muted);display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
+                        <span class="drag-handle" title="ড্রাগ করে সরান" style="font-size:12px;padding:2px 4px;">⋮⋮</span>
+                        <span style="width:5px;height:5px;border-radius:50%;background:${subLocked ? 'var(--warning)' : 'var(--accent)'};"></span>
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${subLocked ? '🔒 ' : ''}${escapeHtml(sub.name)}</span>
+                      </span>
+                      <div style="display:flex;gap:4px;">
+                        ${subLocked
+                          ? `<button class="btn btn-warning btn-sm" style="padding:6px 30px 6px 10px;font-size:10px;" onclick="permanentlyUnlockSubcategory('${cat.name.replace(/'/g, "\\'")}', '${sub.name.replace(/'/g, "\\'")}')">🔓</button>`
+                          : `<button class="btn btn-ghost btn-sm" style="padding:6px 30px 6px 10px;font-size:10px;" onclick="closeCategoryManage();openLockSubcategoryModal('${cat.name.replace(/'/g, "\\'")}', '${sub.name.replace(/'/g, "\\'")}')">🔒</button>`
+                        }
+                        <button class="icon-btn delete" style="width:26px;height:26px;font-size:11px;" onclick="deleteSubcategory(${idx}, ${sIdx})" title="ডিলিট">🗑</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+                <div style="display:flex;gap:6px;margin-top:4px;">
+                  <input type="text" id="newSub_${idx}" placeholder="নতুন সাব-ক্যাটাগরি..."
+                    style="flex:1;padding:7px 12px;background:rgba(8,14,26,0.65);border:1px solid rgba(255,194,75,0.2);border-radius:8px;color:var(--text);font-size:12px;outline:none;">
+                  <button class="btn btn-ghost btn-sm" onclick="addSubcategory(${idx})">➕</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  async function addNewCategory() {
+    const name = document.getElementById('newCatInput').value.trim();
+    if (!name) { showToast('নাম দিন!', false); return; }
+    if (data.categoryTree.find(c => c.name === name)) { showToast('আগেই আছে!', false); return; }
+    data.categoryTree.push({ name, subs: [{ name: 'সাধারণ' }] });
+    renderCatManage(); renderAll();
+    try { await saveToGitHub(`Add category: ${name}`); showToast(`✅ যোগ হয়েছে!`); }
+    catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+
+  async function deleteCategory(catName) {
+    const count = data.prompts.filter(p => p.category === catName).length;
+    if (!confirm(`"${catName}" ডিলিট? ${count} টি প্রম্পটও ডিলিট হবে।`)) return;
+    const deletedIds = data.prompts.filter(p => p.category === catName).map(p => p.id);
+    data.prompts = data.prompts.filter(p => p.category !== catName);
+    data.categoryTree = data.categoryTree.filter(c => c.name !== catName);
+    if (data.lockedCategories[catName]) delete data.lockedCategories[catName];
+    Object.keys(data.lockedSubcategories).forEach(k => {
+      if (k.startsWith(catName + '::')) delete data.lockedSubcategories[k];
+    });
+    sessionStorage.removeItem('unlocked_cat_' + catName);
+    if (activeCategory === catName) { activeCategory = null; activeSubcategory = null; }
+    clearOverridesForPrompts(deletedIds);
+    renderCatManage(); renderAll();
+    try { await saveToGitHub(`Delete cat: ${catName}`); showToast('🗑 ডিলিট হয়েছে!'); }
+    catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+
+  async function addSubcategory(catIdx) {
+    const input = document.getElementById(`newSub_${catIdx}`);
+    const name = input.value.trim();
+    if (!name) { showToast('নাম দিন!', false); return; }
+    if (data.categoryTree[catIdx].subs.find(s => s.name === name)) { showToast('আগেই আছে!', false); return; }
+    data.categoryTree[catIdx].subs.push({ name });
+    input.value = '';
+    renderCatManage();
+    try { await saveToGitHub(`Add sub: ${name}`); showToast(`✅ যোগ হয়েছে!`); }
+    catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+
+  async function deleteSubcategory(catIdx, subIdx) {
+    const cat = data.categoryTree[catIdx];
+    const sub = cat.subs[subIdx];
+    const count = data.prompts.filter(p => p.category === cat.name && p.subcategory === sub.name).length;
+    if (!confirm(`"${sub.name}" ডিলিট? ${count} টি প্রম্পটও ডিলিট হবে।`)) return;
+    const deletedIds = data.prompts.filter(p => p.category === cat.name && p.subcategory === sub.name).map(p => p.id);
+    data.prompts = data.prompts.filter(p => !(p.category === cat.name && p.subcategory === sub.name));
+    cat.subs.splice(subIdx, 1);
+    const key = subKey(cat.name, sub.name);
+    if (data.lockedSubcategories[key]) delete data.lockedSubcategories[key];
+    sessionStorage.removeItem('unlocked_sub_' + key);
+    clearOverridesForPrompts(deletedIds);
+    renderCatManage(); renderAll();
+    try { await saveToGitHub(`Delete sub: ${sub.name}`); showToast('🗑 ডিলিট হয়েছে!'); }
+    catch (e) { showToast('❌ সেভ ব্যর্থ: ' + e.message, false); }
+  }
+
+  // =====================================================
+  // ===== TOAST =========================================
+  // =====================================================
+  let toastTimer;
+  function showToast(msg, success = true) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (success ? 'success' : 'error');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+  }
+
+  // =====================================================
+  // ===== EXPORT / IMPORT ===============================
+  // =====================================================
+  function exportPrompts() {
+    const payload = JSON.stringify({
+      prompts: data.prompts, categoryTree: data.categoryTree,
+      lockedCategories: data.lockedCategories, lockedSubcategories: data.lockedSubcategories,
+      exportDate: new Date().toISOString(), version: 6
+    }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `our-prompt-hub-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📤 এক্সপোর্ট হয়েছে!');
+  }
+
+  function importPrompts() {
+    if (!isAdmin) { showToast('অ্যাডমিন লাগবে!', false); return; }
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.prompts || !Array.isArray(parsed.prompts)) { showToast('ফাইল সঠিক নয়!', false); return; }
+          if (!confirm(`${parsed.prompts.length} টি প্রম্পট যোগ করবেন?`)) return;
+          const existingIds = new Set(data.prompts.map(p => p.id));
+          const newPrompts = parsed.prompts.filter(p => !existingIds.has(p.id));
+          data.prompts = [...data.prompts, ...newPrompts];
+          if (parsed.categoryTree) {
+            parsed.categoryTree.forEach(importedCat => {
+              const existing = data.categoryTree.find(c => c.name === importedCat.name);
+              if (existing) {
+                importedCat.subs.forEach(s => { if (!existing.subs.find(x => x.name === s.name)) existing.subs.push(s); });
+              } else data.categoryTree.push(importedCat);
+            });
+          }
+          if (parsed.lockedSubcategories) data.lockedSubcategories = { ...data.lockedSubcategories, ...parsed.lockedSubcategories };
+          renderAll();
+          try { await saveToGitHub(`Import ${newPrompts.length} prompts`); showToast(`📥 ${newPrompts.length} টি ইমপোর্ট হয়েছে!`); }
+          catch (err) { showToast('❌ সেভ ব্যর্থ: ' + err.message, false); }
+        } catch (err) { showToast('পড়তে সমস্যা!', false); }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  }
+
+  // =====================================================
+  // ===== KEYBOARD ======================================
+  // =====================================================
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModal(); closeLogin(); closeCategoryManage();
+      closeLockModal(); closeUnlockModal();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault();
+      document.getElementById('searchInput').focus();
+    }
+    if (e.key === 's' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        document.activeElement.tagName !== 'INPUT' &&
+        document.activeElement.tagName !== 'TEXTAREA') {
+      toggleSidebarVisibility();
+    }
+  });
+
+  // =====================================================
+  // ===== AUTO REFRESH — FIXED ==========================
+  // =====================================================
+  function canAutoRefresh() {
+    if (isSaving) return false;
+    if (loadInFlight) return false;
+    if (document.querySelector('.modal-overlay.active')) return false;
+    if (dragState.type !== null) return false;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return false;
+    return true;
+  }
+
+  async function autoRefresh() {
+    if (!canAutoRefresh()) return;
+
+    // ✅ FIX: respect rate-limit backoff
+    if (Date.now() < rateLimitBackoffUntil) return;
+
+    // ✅ FIX: without a token, throttle to 3 min (was 1 min) to save quota
+    const minInterval = githubToken ? AUTO_REFRESH_WITH_TOKEN_MS : AUTO_REFRESH_NO_TOKEN_MS;
+    if (Date.now() - lastAutoRefreshAt < minInterval) return;
+
+    lastAutoRefreshAt = Date.now();
+    const res = await loadFromGitHub(true); // silent — errors logged, not toasted
+    if (res.success && res.changed) renderAll();
+    else if (res.success) renderPrompts();
+  }
+
+  setInterval(autoRefresh, 60 * 1000);
+
+  // ✅ FIX: debounce focus + visibilitychange so they don't fire twice
+  function scheduleAutoRefresh() {
+    if (focusDebounceTimer) clearTimeout(focusDebounceTimer);
+    focusDebounceTimer = setTimeout(() => {
+      focusDebounceTimer = null;
+      autoRefresh();
+    }, 1200);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') scheduleAutoRefresh();
+  });
+  window.addEventListener('focus', scheduleAutoRefresh);
+
+  if (syncChannel) {
+    syncChannel.onmessage = (e) => { if (e.data === 'updated') scheduleAutoRefresh(); };
+  }
+
+  // =====================================================
+  // ===== INIT ==========================================
+  // =====================================================
+  (async () => {
+    buildBackgroundSlider();
+    initLocalOverrides();
+    await loadData();
+    if (data.categoryTree.length > 0) expandedCats[data.categoryTree[0].name] = true;
+    restoreSidebarState();
+    document.getElementById('sidebarToggle').classList.add('active');
+    updateCategorySelect();
+    renderAll();
+  })();
+</script>
+</body>
+</html>
